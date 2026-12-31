@@ -1,0 +1,44 @@
+page {
+  background: #f4fff4;
+  color: #142014;
+  font-family: sans-serif;
+}
+
+.page-shell {
+  padding: 22px;
+}
+
+.title {
+  color: #142014;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.subtitle,
+.muted {
+  color: #405040;
+  font-size: 14px;
+}
+
+.card {
+  background: #ffffff;
+  border: 2px solid #40ff5e;
+  border-radius: 14px;
+  margin-top: 16px;
+  padding: 16px;
+}
+
+.accent {
+  color: #147a25;
+  font-weight: 700;
+}
+
+button {
+  background: #40ff5e;
+  border: 2px solid #147a25;
+  border-radius: 12px;
+  color: #102010;
+  margin-top: 12px;
+  min-height: 44px;
+  padding: 10px 14px;
+}

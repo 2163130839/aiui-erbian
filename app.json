@@ -1,0 +1,33 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/tutor/index",
+    "pages/mistakes/index"
+  ],
+  "widgets": [
+    {
+      "path": "widgets/review-card/index",
+      "family": "1x2",
+      "placement": "overlay"
+    }
+  ],
+  "agentWorkers": [
+    {
+      "name": "session-sync",
+      "script": "workers/session-sync.js",
+      "trigger": {
+        "type": "open"
+      },
+      "lifetime": "foreground"
+    }
+  ],
+  "window": {
+    "navigationBarTitleText": "耳边精讲",
+    "navigationBarBackgroundColor": "#F4FFF4",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F4FFF4"
+  },
+  "permissions": [
+    "microphone"
+  ]
+}

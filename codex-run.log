@@ -1,0 +1,4470 @@
+Reading additional input from stdin...
+OpenAI Codex v0.164.0-alpha.9
+--------
+workdir: /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+model: gpt-6.3-astra
+provider: apikeycasa
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: max
+reasoning summaries: none
+session id: 01a2cb95-ebdc-7613-a539-191067a7d88c
+--------
+user
+Build Rokid AIUI agent project 《耳边精讲》 in this directory, ready to import into AIUI Studio/Editor and submit for review (except user login/Agent ID).
+
+Context: proposal at ../revision/proposal-v2.md chapter 8 architecture; backend at ../../competitions-2027/rokid/backend/ (Node zero-dep, 13 APIs, 31 cases/24 practice/31 pitfalls, README there). NOTE backend data is actually politics demo bank, proposal says quantum/physics - do NOT fabricate; in README flag this mismatch clearly, keep agent subject-agnostic (题库辅导).
+
+AIUI facts (official open.rokid.com/aiui, crawled 2026-12-30): project = AGENTS.md + app.json + app.js + app.wxss + package.json; pages/*.ink, widgets, agentWorkers in app.json e.g. {"agentWorkers":[{"name":"shared-state","script":"workers/shared-state.js","trigger":{"type":"open"},"lifetime":"foreground"}]}; Worker no UI no fetch, network from Page/Widget via fetch/wx.request, localStorage/wx.getStorageSync available, wx.speech.startRecognition/playTTS; .ink = <page><view><text>{{}}</text><button bindtap></button></view></page> + script setup + style; Green monochrome display #40FF5E, NO dark navy/blue backgrounds anywhere; AIX CLI: aix check/preview/pack.
+
+Deliver:
+1. AGENTS.md behavior constraints (3-level hints, checkpoint gate, never direct final answer, honest out-of-bank).
+2. app.json pages home/tutor/mistakes, widget review-card 1x2 overlay, agentWorker foreground. Mark schema fields needing scaffold verification in README.
+3. pages home/tutor/mistakes index.ink, widgets/review-card/index.ink, workers/session-sync.js, services/api.js (configurable BASE_URL placeholder, fetch with timeout, offline fallback with embedded sample cases so demo works without server), services/tutor-flow.js (pure state machine L1->checkpoint->L2->checkpoint->L3, illegal transitions rejected, unit-testable in Node), services/session-store.js.
+4. tests/tutor-flow.test.mjs node --test covering upgrade only on correct, wrong stays, no skip to L3, out-of-bank honest.
+5. README.md: import to AIUI Studio/Editor steps, aix check/preview/pack,真机 install via Rokid AI App, 提审资料清单, Agent ID获取步骤 (progress page field), 卡点 list, backend deploy need + data mismatch flag.
+6. listing/ 提审文案: name/tagline/description/permissions declaration/privacy, screenshot checklist. Light background only.
+Run node --test yourself, fix failures. No npm installs (sandbox no network). Report files + test result.
+warning: Model metadata for `gpt-6.3-astra` not found. Defaulting to fallback metadata; this can degrade performance and cause issues.
+**Inspecting repository structure**
+codex
+I’ll inspect the workspace and referenced architecture, then build the import-ready agent and tests.
+exec
+/bin/bash -lc "pwd && rg --files -g 'AGENTS.md' -g 'README*' -g 'app.json' -g 'package.json' -g '*.ink' -g '*.md' .. ../.. | head -160 && printf '\\n--- git status ---\\n' && git status --short --branch" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 0ms:
+/home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+../aiui-erbian/PROMPT.md
+../../wsdm-cup/submission/README.md
+../revision/proposal-v2.md
+../revision/PROMPT.md
+../../competitions-2027/kaggle-submission-staging/README.md
+../../competitions-2027/kaggle-dfthcsos-retrain-staging/02-build-log-v15-section.md
+../../wsdm-cup/data/agentic-search/data/webshop/README.md
+../../competitions-2027/kaggle-dfthcsos-retrain-staging/README.md
+../../wsdm-cup/data/agentic-search/data/hotpotqa/README.md
+../../wsdm-cup/data/agentic-search/data/alfworld/README.md
+../../syntax-hacks/00-official-check.md
+../../wsdm-cup/README.md
+../../syntax-hacks/research/github-research.md
+../../competitions-2027/phase2-step2-staging/step2-report.md
+../../rokid/aiui-erbian/PROMPT.md
+../../rokid/revision/proposal-v2.md
+../../rokid/revision/PROMPT.md
+../../competitions-2027/rokid/backend/README.md
+../../syntax-hacks/contractbridge/submission/devpost-description.md
+../../competitions-2027/dream-chasers/outline.md
+../../competitions-2027/forgehacks/00-official-check.md
+../../competitions-2027/forgehacks/BUILD-SPEC.md
+../../competitions-2027/rokid/02-design.md
+../../competitions-2027/rokid/01-ideas.md
+../../competitions-2027/forgehacks/submission/devpost-description.md
+../../competitions-2027/rokid/00-official-recheck.md
+../../competitions-2027/aicd/03-registration-checklist.md
+../../competitions-2027/aicd/02-design.md
+../../competitions-2027/aicd/01-ideas.md
+../../competitions-2027/aicd/00-official-recheck.md
+../../syntax-hacks/contractbridge/README.md
+../../syntax-hacks/contractbridge/SPEC.md
+../../competitions-2027/sglang/01-pilot.md
+../../competitions-2027/sglang/02-design.md
+../../competitions-2027/sglang/03-registration-checklist.md
+../../competitions-2027/forgehacks/app/README.md
+../../competitions-2027/forgehacks/prep-package.md
+../../competitions-2027/forgehacks/concept.md
+../../competitions-2027/plan.md
+../../trae-2026/02-build-spec.md
+../../trae-2026/01-concept.md
+../../trae-2026/github-research.md
+../../trae-2026/00-official-recheck.md
+../../quotecraft/relay-comparison.md
+../../quotecraft/SPEC.md
+../../quotecraft/README.md
+../../quotecraft/research/github-research.md
+../../youdianling/01-registration-checklist.md
+../../youdianling/00-official-recheck.md
+../../ganbo-cup/facts-artifacts.md
+../../zhihu-s3/03-concept.md
+../../zhihu-s3/github-research.md
+../../zhihu-s3/02-official-recheck-2.md
+../../zhihu-s3/01-registration-checklist.md
+../../zhihu-s3/00-official-recheck.md
+../../ganbo-cup/ai-evidence/驿使视频/prompts.md
+../../ganbo-cup/ai-evidence/驿使视频/build-log.md
+../../ganbo-cup/ai-evidence/驿使视频/storyboard-codex.md
+../../payathon-2026/leaderboard-study/catalog.md
+../../payathon-2026/08-official-site-design-teardown.md
+../../ganbo-cup/ai-evidence/铜奔马视频/build-log.md
+../../payathon-2026/verify3/statement.md
+../../payathon-2026/06-build-log-3.md
+../../payathon-2026/07-free-resources.md
+../../payathon-2026/05-rebuild-spec-50.md
+../../payathon-2026/04-build-log-2.md
+../../competitions-2027/phase2-step1-staging/step1-report.md
+../../competitions-2027/ple-hardening-implementation-brief.md
+../../payathon-2026/design/design-extraction.md
+../../payathon-2026/design/README.md
+../../payathon-2026/03-build-log.md
+../../ganbo-cup/ai-evidence/铜奔马视频/codex-storyboard-draft.md
+../../ganbo-cup/ai-evidence/铜奔马视频/生成提示词.md
+../../ganbo-cup/ai-evidence/铜奔马视频/分镜脚本.md
+../../ganbo-cup/ai-evidence/莲华托盏/prompts-codex.md
+../../ganbo-cup/ai-evidence/驿使驰书/ai-prompts-codex.md
+../../ganbo-cup/ai-evidence/马踏飞燕/prompts-v4-codex.md
+../../ganbo-cup/ai-evidence/马踏飞燕/ai-prompts-codex.md
+../../ganbo-cup/ai-evidence/马踏飞燕/prompts.md
+../../competitions-2027/ple-reference/upstream-ple/sample_submissions/plan-verify/README.md
+../../competitions-2027/ple-reference/upstream-ple/sample_submissions/pi-opus/package.json
+../../competitions-2027/ple-reference/upstream-ple/sample_submissions/pi-opus/README.md
+../../competitions-2027/ple-reference/upstream-ple/sample_submissions/node-protocol/package.json
+../../competitions-2027/ple-reference/upstream-ple/sample_submissions/node-protocol/README.md
+../../competitions-2027/ple-reference/upstream-ple/sample_submissions/minimal/README.md
+../../competitions-2027/ple-reference/upstream-ple/sample_submissions/local-model/README.md
+../../competitions-2027/ple-reference/upstream-ple/sample_submissions/hermes-opus/README.md
+../../competitions-2027/ple-reference/upstream-ple/sample_submissions/custom-openai/README.md
+../../competitions-2027/ple-reference/upstream-ple/sample_submissions/agy-gemini/README.md
+../../competitions-2027/ple-reference/upstream-ple/sample_submissions/README.md
+../../competitions-2027/ple-reference/upstream-ple/kit/README.md
+../../competitions-2027/ple-reference/upstream-ple/eval/README.md
+../../payathon-2026/app/README.md
+../../competitions-2027/ple-reference/upstream-ple/docs/rules.md
+../../competitions-2027/ple-reference/upstream-ple/docs/protocol.md
+../../competitions-2027/ple-reference/upstream-ple/docs/models.md
+../../competitions-2027/ple-reference/upstream-ple/docs/local-models.md
+../../competitions-2027/ple-reference/upstream-ple/docs/artifacts.md
+../../competitions-2027/ple-reference/upstream-ple/README.md
+../../competitions-2027/ple-reference/upstream-ple/CONTRIBUTING.md
+../../competitions-2027/ple-reference/upstream-ple/CODE_OF_CONDUCT.md
+../../competitions-2027/ple-agent-harness/05-readiness-20261231.md
+../../competitions-2027/ple-agent-harness/04-hardening-plan.md
+../../competitions-2027/ple-agent-harness/writeup-draft.md
+../../competitions-2027/ple-agent-harness/02-build-log.md
+../../payathon-2026/app/lib/pay/README.md
+../../competitions-2027/ple-agent-harness/mvp/README.md
+../../competitions-2027/ple-agent-harness/03-submission-checklist.md
+../../competitions-2027/ple-agent-harness/prompts/mvp-prompt.md
+../../competitions-2027/ple-agent-harness/01-design.md
+../../competitions-2027/ple-agent-harness/00-official-recheck.md
+../../competitions-2027/kaggle-quantum-circuit/dfthcsos-retrain-feasibility.md
+../../competitions-2027/kaggle-quantum-circuit/submission-assembly.md
+../../ganbo-cup/posters/莲华托盏/build-log.md
+../../ganbo-cup/posters/莲华托盏/ai-prompts.md
+../../competitions-2027/kaggle-quantum-circuit/dqi-build-report.md
+../../competitions-2027/kaggle-quantum-circuit/dfthcsos-build-report.md
+../../competitions-2027/kaggle-quantum-circuit/dfthcsos-design.md
+../../competitions-2027/kaggle-quantum-circuit/dqi-design.md
+../../competitions-2027/kaggle-quantum-circuit/step6-report.md
+../../competitions-2027/kaggle-quantum-circuit/step8-report.md
+../../ganbo-cup/posters/驿使驰书/build-log.md
+../../ganbo-cup/posters/驿使驰书/ai-prompts.md
+../../ganbo-cup/posters/马踏飞燕/build-log.md
+../../ganbo-cup/posters/马踏飞燕/ai-prompts.md
+../../milan-solar-terms/submission-v3-awaiting-verdict/00-CHECKLIST-awaiting-verdict.md
+../../milan-solar-terms/submission-v3-awaiting-verdict/02-description.md
+../../milan-solar-terms/submission-v3-awaiting-verdict/01-description.md
+../../milan-solar-terms/videos/qishierhou/README.md
+../../milan-solar-terms/videos/qishierhou/description.md
+../../milan-solar-terms/videos/qishierhou/narration.md
+../../milan-solar-terms/videos/dongzhi-yangsheng/README.md
+../../milan-solar-terms/videos/dongzhi-yangsheng/description.md
+../../milan-solar-terms/videos/dongzhi-yangsheng/narration.md
+../../milan-solar-terms/boards/qishi-er-hou/prompts/qishierhou-master-prompt-cn.md
+../../milan-solar-terms/boards/qishi-er-hou/prompts/qishierhou-master-prompt-en.md
+../../milan-solar-terms/boards/qishi-er-hou/redo-log.md
+../../milan-solar-terms/boards/qishi-er-hou/README.md
+../../milan-solar-terms/boards/qishi-er-hou/description.md
+../../milan-solar-terms/boards/dongzhi/prompts/dongzhi-master-prompt-en.md
+../../milan-solar-terms/boards/dongzhi/prompts/dongzhi-master-prompt-cn.md
+../../milan-solar-terms/boards/dongzhi/redo-log.md
+../../milan-solar-terms/boards/dongzhi/README.md
+../../milan-solar-terms/boards/dongzhi/description.md
+../../competitions-2027/kaggle-quantum-circuit/dataset/verifiers/dfthcsos/SCORING_README.md
+../../competitions-2027/kaggle-quantum-circuit/research-phase2-phase-domain-horner.md
+../../competitions-2027/kaggle-quantum-circuit/step3-report.md
+../../competitions-2027/kaggle-quantum-circuit/step2-report.md
+../../competitions-2027/kaggle-quantum-circuit/step1-report.md
+../../competitions-2027/kaggle-quantum-circuit/05-phase2-design.md
+../../competitions-2027/kaggle-quantum-circuit/research-phase2-qrom.md
+../../competitions-2027/kaggle-quantum-circuit/research-phase2-v34.md
+../../competitions-2027/kaggle-quantum-circuit/research-phase2-logshift2.md
+../../competitions-2027/kaggle-quantum-circuit/04-adder-multiplier-swap-design.md
+../../competitions-2027/kaggle-quantum-circuit/03-submission-checklist.md
+../../competitions-2027/kaggle-quantum-circuit/02-build-log.md
+../../registrations/ganbo-cup/works-list.md
+../../registrations/dossier.md
+../../payathon-2026/app/package.json
+../../payathon-2026/github-research.md
+
+--- git status ---
+## No commits yet on master
+?? PROMPT.md
+?? codex-run.log
+
+**Inspecting backend files**
+exec
+/bin/bash -lc "printf '%s\\n' '--- instructions ---' && for f in /home/hatch/workspace/AGENTS.md /home/hatch/workspace/competitions/AGENTS.md /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/AGENTS.md /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/AGENTS.md /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/AGENTS.md AGENTS.md; do if [ -f \""'$f" ]; then echo "### $f"; cat "$f"; fi; done; printf '"'\\n--- current files ---\\n'; ls -la; printf '\\n--- proposal chapter 8 ---\\n'; rg -n -C 5 '8\\.|架构|Architecture|接口|agent|AIUI' ../revision/proposal-v2.md; printf '\\n--- backend README ---\\n'; cat ../../competitions-2027/rokid/backend/README.md; printf '\\n--- backend files ---\\n'; rg --files ../../competitions-2027/rokid/backend | sort" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 0ms:
+--- instructions ---
+
+--- current files ---
+total 20
+drwxrws--- 1 root nogroup    86 Dec 31 10:12 .
+drwxrws--- 1 root nogroup    58 Dec 31 10:12 ..
+dr-xr-xr-x 2 root root       40 Dec 31 10:12 .agents
+dr-xr-xr-x 2 root root       40 Dec 31 10:12 .aws
+dr-xr-xr-x 2 root root       40 Dec 31 10:12 .codex
+drwxrws--- 1 root nogroup    98 Dec 31 10:12 .git
+-rw-rw---- 1 root nogroup  2472 Dec 31 10:12 PROMPT.md
+-rw-rw---- 1 root nogroup 12732 Dec 31 10:12 codex-run.log
+
+--- proposal chapter 8 ---
+1-# Rokid Spatial Joy 2026《耳边精讲》策划案（修订版）
+2-
+3:**审核意见回应：补充 AIUI 工程、交互、状态管理、工具链与提审验证架构**
+4-
+5:> 事实口径：本稿保留既有项目与参赛信息。Node 后端、题库和内部检查为已完成项；AIUI Agent 工程接入、Studio 预览、AIX 打包、眼镜真机验证、提审上架及用户试用均按计划项表述，不代表已经完成。AIUI 平台名词与工程约束依据官方开发文档（open.rokid.com/aiui）；示例字段须以届时脚手架生成的当前 schema 校验。
+6-
+7-## 一、项目基本信息
+8-
+9-| 项目项 | 内容 |
+10-|---|---|
+11-| 赛事 | Rokid Spatial Joy 2026 |
+12-| 作品名称 | 《耳边精讲》 |
+13-| 参赛者 | 赤足（陈涛，长江大学物理与光电工程学院量子信息科学2023级本科） |
+14-| 赛道 | Rokid AI |
+15:| 作品类型 | AIUI 智能体 |
+16:| 目标载体 | Rokid AI 眼镜；以 AIUI 页面、Widget 与 Agent Worker 组件构建语音优先的学习辅导体验 |
+17-| 内部演示目标 | 2027-01-22 可演示 |
+18-| 提交截止 | 2027-01-28 18:00 |
+19-
+20-## 二、项目概述
+21-
+22-《耳边精讲》是一款面向大学物理学习场景的 Rokid AI 眼镜语音辅导智能体。学生用自然语言说出题目、当前思路或卡住的位置，智能体围绕“引导学生完成推理”而不是“替学生给出结果”组织对话，并用眼镜显示当前提示、题目要点和少量必要公式。
+23-
+24-辅导采用三级提示阶梯：先给方向，再给关键步骤，最后给完整推导拆解。每一级结束都设检查点；只有学生答对检查点，才进入下一级。即使进入完整拆解，也展示推理链和关键条件、让学生完成最后的判断或计算，不直接报最终答案。错题本以“卡点”而不只是题号为索引，复习时重新呈现相同概念障碍并追问。对题库外或无法可靠判断的内容，智能体明确表示没把握，不编造解释。
+25-
+26:本项目当前已完成零依赖 Node 服务，提供 13 个接口，26 项内部检查通过；量子力学与普通物理题库包含 31 个精讲案例、24 道练习和 31 个易错点，均已人工核对。当前没有真实用户。以上后端和内容基础不等于 AIUI 端已完成或真机已验证；本稿新增 AIUI 架构与验证路径，目标是把后端能力落实为可运行、可检查、可提交的 AIUI 智能体。
+27-
+28-## 三、需求与应用场景
+29-
+30-### 3.1 学习痛点
+31-
+--
+78-| 重复播报/澄清 | 支持语音识别和听取不完整时恢复 | 重说当前提示，必要时确认识别文本 |
+79-| 题库边界回应 | 避免无依据的讲解 | 说明暂时没把握，提示补充条件或选择已覆盖主题 |
+80-
+81-### 5.3 错题记录建议字段
+82-
+83:错题记录的逻辑字段包括题目/案例标识、卡点标签、最近一次停留的提示层级、检查点结果、复习次数与最后更新时间。具体字段、接口承载方式和保留策略须在接入现有服务时与其真实数据契约对齐；本策划不假设尚未确认的云端账号或同步能力。记录只用于学习复现，不以未经验证的分数或排名评价学生。
+84-
+85-## 六、创新特色与可行性
+86-
+87-### 6.1 创新特色
+88-
+--
+92-4. **语音与近眼显示协同**：对话负责引导，显示负责锚定当前题目、步骤和公式，适配短时查看。
+93-5. **明确知识边界**：题库外或条件不足时坦诚不确定，避免将未经核对的生成内容包装成确定讲解。
+94-
+95-### 6.2 可行性与当前状态
+96-
+97:当前可复用基础为已完成的零依赖 Node 服务（13 个接口、26 项内部检查通过）及人工核对内容（31 个精讲案例、24 道练习、31 个易错点）。这些成果为 AIUI 端提供数据和辅导材料基础，但不能替代 AIUI 工程、设备兼容、语音输入、显示可读性、权限和上架审核验证。
+98-
+99:当前没有真实用户，也没有在本稿中宣称 AIUI Agent 已安装、AIX 已通过检查、真机已运行或作品已上架。下一阶段将按第八章搭建 AIUI 工程，核对后端实际接口契约，在 AIUI Studio 预览与模拟按键，再进行设备调试安装和真机检查；只有完成相应验证后才更新状态。
+100-
+101-## 七、实施计划、验收与风险
+102-
+103-### 7.1 计划节点
+104-
+105-| 时间 | 工作计划 | 验收产物/门槛 | 状态口径 |
+106-|---|---|---|---|
+107:| 2026-12-22—12-27 | 建立 AIUI 工程；核对当前脚手架、app.json schema、麦克风权限和已完成 13 个后端接口契约 | 工程可启动；页面、Widget、Worker 声明与官方 schema 对齐；接口映射表 | 计划中 |
+108-| 2026-12-28—2027-01-04 | 完成首页、辅导页、错题页、复习卡片及基础语音状态流 | 页面可预览；关键意图能进入正确状态；不允许越级提示 | 计划中 |
+109-| 2027-01-05—01-10 | 接入后端服务；实现题库检索、检查点判定、错题读取/写入和本地恢复 | 对接错误可解释；用户作用域隔离；断网/超时能安全降级 | 计划中 |
+110-| 2027-01-11—01-16 | 完成 31 个精讲案例与 24 道练习的抽样/路径联调；检查 31 个易错点的复现链路 | 至少覆盖正常、答错留级、答对升级、题库外和恢复场景 | 计划中 |
+111:| 2027-01-17—01-22 | AIUI Studio 预览/模拟按键；AIX 检查与打包准备；设备调试安装并执行真机验证 | 达到内部目标：2027-01-22 可演示；真机结果以实际记录为准 | 计划中 |
+112-| 2027-01-23—01-27 | 修复提审前问题；完成展示材料、包体核对和平台提交准备 | AIX 包及材料版本一致；提交前检查清单完成 | 计划中 |
+113-| 2027-01-28 18:00 前 | 通过赛事平台流程提交 | 平台显示提交成功；不以本地打包替代提交 | 截止时间 |
+114-
+115-### 7.2 验收清单
+116-
+117-- **行为**：方向、关键步骤、完整拆解顺序正确；每级检查点未答对时不得进入下一级；任何意图均不能直接触发最终答案。
+118-- **语音**：开始辅导、卡点表达、提示、重复、检查点回答、下一题、错题复习和结束均能处理；识别歧义可确认或重试。
+119-- **错题本**：条目按当前用户作用域隔离；关闭最后入口后恢复依赖持久化状态，而非依赖 Worker 内存；读写失败可说明并保留可恢复状态。
+120-- **显示**：Green 单色设备上信息层级清楚，公式不溢出，操作选项适量；不能依赖红蓝差异表达状态。
+121:- **兼容与提交**：按 AIUI 官方 API/组件与当前 schema 实现；`aix check`、`aix preview`、`aix pack` 结果记录齐全；安装后完成真机输入与显示核验；最后按平台流程提审。
+122-- **事实与隐私**：不将内部检查描述为用户验证；不虚构用户、上架或设备通过记录；会话/错题数据按用户作用域隔离并只保留必要信息。
+123-
+124-### 7.3 风险与降级
+125-
+126-| 风险 | 处理策略 | 不做的事 |
+127-|---|---|---|
+128:| 断网、后端超时或接口失败 | 说明服务暂不可用；若本地已有当前会话的必要内容则只允许继续该内容，否则暂停并保留可恢复状态；恢复连接后按已确认契约重试 | 不假装已同步，不丢弃未确认写入，不把错误当作答对 |
+129-| 语音识别失败或题意歧义 | 重播/确认识别到的题目和卡点，邀请学生缩短复述；状态不前进 | 不根据不完整语句猜题或跳过检查点 |
+130-| 题库外问题/条件不足 | 明确说“这题目前不在我能可靠讲解的范围/条件不够，我没把握”，询问补充信息或回到已覆盖内容 | 不生成未经核对的确定答案 |
+131:| 麦克风权限未授予 | 解释需要语音权限并提供重新授权/退出路径；依赖 AIUI 支持的权限流程 | 不绕过系统权限，不把语音输入当作已可用 |
+132-| 绿屏空间有限、公式过长 | 分步呈现、短句播报、必要时重复；Studio 与真机校准字号和布局 | 不以颜色区分信息，不堆叠大段文字 |
+133-| 用户身份能力与现有 API 不匹配 | 先核对后端身份契约；未具备账号身份时仅使用设备/安装级本地作用域，错题不跨设备冒称同步 | 不虚构登录、云同步或跨账号隔离已上线 |
+134-
+135:## 八、AIUI技术架构
+136-
+137:本章针对审核意见“缺乏 AIUI 技术架构”说明作品如何落在 AIUI 工程模型中。以下是拟实施架构，不是已完成的代码或上架状态。AIUI 应用按官方工程组织：`AGENTS.md` 描述智能体身份、能力、指令和行为边界；`app.json` 声明 Page、Widget、Agent Worker、窗口和权限；`app.js` 管理应用级生命周期；`app.wxss` 提供全局样式；`package.json` 管理工程依赖和脚本。Page 放在 `pages/`，Widget 放在 `widgets/`，无界面 Agent Worker 放在 `workers/`。
+138-
+139:### 8.1 工程目录建议
+140-
+141-```text
+142-erbian-jingjiang/
+143-├── AGENTS.md
+144-├── app.json
+--
+161-    ├── api.js
+162-    ├── session-store.js
+163-    └── tutor-flow.js
+164-```
+165-
+166:`pages/home/index.ink` 承担入口、开始辅导和错题本导航；`pages/tutor/index.ink` 显示当前题目、卡点、提示级别、检查点和答题反馈；`pages/mistakes/index.ink` 列出当前用户可见的复习条目。`widgets/review-card/index.ink` 是可复用的单张卡点复习组件。`workers/session-sync.js` 只处理前台辅导期间的短期会话协调、队列/同步和恢复触发，不绘制界面。`services/` 是作品自己的业务适配层；其中 `api.js` 用 AIUI 支持的 `wx` 兼容接口（例如 `wx.request`）调用既有 Node 服务，不把浏览器 API 或通用小程序运行时能力当作默认可用能力。
+167-
+168:### 8.2 `AGENTS.md` 行为约束
+169-
+170-`AGENTS.md` 是智能体的身份、能力、指令和行为边界说明，应将教育策略写成可执行约束，而不是只写宣传文案。拟写内容如下：
+171-
+172-```text
+173-身份：你是《耳边精讲》，面向量子力学与普通物理学习的语音辅导智能体。
+--
+180-表达：语音短句优先；显示只呈现当前题目、当前步骤和必要公式；不得用颜色作为唯一状态线索。
+181-```
+182-
+183-即使模型或识别结果建议越级，Page/业务状态机仍需拒绝不合法转移；行为边界必须同时落在提示词/Agent 指令和业务逻辑校验中，不能只依赖文字承诺。
+184-
+185:### 8.3 `app.json` 声明示例
+186-
+187:下例表达本作品所需声明：三个 Page、一个复习 Widget、一个前台 Agent Worker、窗口配置和麦克风权限。示例用于说明结构；Widget/Worker 的具体对象形状、窗口字段及麦克风权限标识符，在脚手架生成工程后按当期 AIUI schema 调整并用工具检查，不将此片段冒充已验证的可发布配置。
+188-
+189-```json
+190-{
+191-  "pages": [
+192-    "pages/home/index",
+--
+198-      "path": "widgets/review-card/index",
+199-      "family": "1x2",
+200-      "placement": "overlay"
+201-    }
+202-  ],
+203:  "agentWorkers": [
+204-    {
+205-      "path": "workers/session-sync.js",
+206-      "lifecycle": "foreground"
+207-    }
+208-  ],
+209-  "window": {},
+210-  "permissions": ["microphone"]
+211-}
+212-```
+213-
+214:AIUI Widget 的 `family` 按官方支持的 `1x1`/`1x2` 规格选择，`placement` 按 `persistent`/`overlay` 选择；本作品将复习卡片设计为可按需显示的 `1x2` overlay，最终以眼镜布局预览确认。Worker 选择 `foreground`，使其在页面入口打开期间持续处理会话；短时独立任务才采用 `instant`。不要假定 `lifecycle`、权限 token 或数组结构就是所有 SDK 版本的最终字段名，必须以当前脚手架与官方 schema 为准。
+215-
+216:### 8.4 Page、Widget、Worker 分工
+217-
+218:| 组件 | AIUI 工程位置 | 本作品职责 | 生命周期/边界 |
+219-|---|---|---|---|
+220-| Home Page | `pages/home/index.ink` | 开始辅导、继续会话、进入错题本；提供简短语音操作提示 | 页面 UI 与入口状态；不承担长期后台同步 |
+221-| Tutor Page | `pages/tutor/index.ink` | 展示题目确认、卡点、当前提示、检查点和反馈 | 只渲染状态机允许的内容；不能直接越级请求答案 |
+222-| Mistakes Page | `pages/mistakes/index.ink` | 浏览、选择、开始复习当前用户的错题/卡点 | 通过服务层获取已授权作用域数据 |
+223-| Review Card Widget | `widgets/review-card/index.ink` | 以 `1x2` overlay 展示一条卡点和复习入口 | 轻量、单任务；Widget 路径/family/placement 在 app.json 声明 |
+224-| Session Worker | `workers/session-sync.js` | 前台会话消息协调、持久化触发、后端请求队列与失败恢复 | 无界面；`foreground` 在页面打开期间持续，最后入口关闭后内存临时态重置 |
+225-| App 生命周期 | `app.js` | 初始化应用级配置、恢复入口所需的持久状态 | 仅处理应用级生命周期；不把 Worker 内存当跨次存储 |
+226-
+227:Worker 的 `foreground` 模式适合正在辅导或浏览错题的连续交互；如果未来有与页面生命周期无关的一次性轻任务，可单独评估 `instant`。AIUI 的 Worker 是无界面后台执行单元，不用它渲染 Widget 或 Page。
+228-
+229:### 8.5 `.ink` 页面与状态
+230-
+231:每个 Page/Widget 可用 AIUI `.ink` 单文件组织配置、逻辑、结构与样式：`<script def>` 放页面/组件定义配置，`<script setup>` 放交互逻辑，页面结构区放可见内容，`<style>` 放局部样式。下面是结构示意，具体标签、组件和脚本写法以 AIUI 脚手架和官方组件 API 为准：
+232-
+233-```html
+234-<script def>
+235-// 页面定义与配置：页面身份、生命周期相关配置等
+236-</script>
+--
+248-</style>
+249-```
+250-
+251-页面也可按工程需要拆为 `.wxml`（结构）、`.wxss`（样式）、`.js`（逻辑）、`.json`（配置）；两种组织方式不混淆页面职责。视图状态至少包含 `page`、`sessionId`、`topicId`/识别文本、`obstacleTag`、`hintLevel`（1/2/3）、`checkpointStatus`（待答/正确/需澄清）、`mistakeId`、`networkStatus` 和 `userScope`。敏感或身份字段只保留必要引用，不在眼镜界面或日志中暴露其他用户数据。
+252-
+253:### 8.6 语音意图、槽位与状态机
+254-
+255:意图先进入会话控制器，再结合当前状态与题库/接口结果执行；识别出的意图不能绕过检查点。槽位仅在需要时追问和确认，未识别时不写入错误题目状态。
+256-
+257-| 语音意图/示例 | 主要槽位 | 可接受状态 | 状态流转 |
+258-|---|---|---|---|
+259-| 开始辅导：“开始讲题” | `topicText`、可选章节 | 空闲/已结束 | 空闲 → 题目确认；确认匹配后 → 第一级方向提示 |
+260-| 我卡在：“我卡在边界条件” | `obstacleText`、可选 `topicId` | 题目确认/任一提示级/复习中 | 记录或更新卡点；定位到当前允许提示级，不升级 |
+--
+275-5. **L3 完整推理拆解 → CHECKPOINT_3/学生收尾**：呈现完整推理关系并要求学生完成最后一步；不直接报最终结果。答错时解释所处推理节点，不把标准答案作为纠错反馈。
+276-6. **完成/结束 → 归档**：记录经确认的卡点和检查结果；可进入错题复习或新题。所有中断、网络失败和重复播报均不得隐式提升等级。
+277-
+278-业务校验应使用显式允许转移（例如 `L1 + checkpoint1.correct → L2`）；禁止 `给提示`、`下一题`、Worker 重试或页面重建直接把等级设为 3。错题复习从关联卡点的检查问题启动，仍遵循同一阶梯和门槛。
+279-
+280:### 8.7 状态存储与用户隔离
+281-
+282:- **Worker 临时态**：保存正在进行的语音轮次、当前提示级、待处理请求和短期重试标记，仅供当前前台会话使用。页面入口仍打开时 `foreground` Worker 持续工作；最后一个入口关闭时临时状态按 AIUI 生命周期重置，不能把内存状态视为可靠持久化。
+283:- **本地持久状态**：在关闭入口前，将恢复当前会话所需的最小字段、未确认写入标记和当前用户作用域写入 AIUI 支持的存储能力；下次打开先恢复并提示用户确认。存储 API/加密与容量按当前 AIUI 官方能力确认，不直接假设浏览器 `localStorage` 或未验证的小程序 API。
+284:- **后端错题本**：使用 `services/api.js` 调用已完成 Node 服务的真实接口契约，读取/写入该用户可见的错题和练习状态。网络结果返回后更新本地副本和同步标记；失败时保留状态并明确提示，不静默丢写。
+285-- **隔离原则**：每个存储键、请求和记录都绑定 `userScope`。若现有后端提供已验证的用户身份，就按其身份和授权隔离；若现有服务没有账号/身份能力，则只使用本机安装级匿名作用域，仅本机可见，不宣称跨设备同步，也不把数据合并到其他用户。真实 API 是否支持服务端用户隔离需在第一阶段核对。
+286-- **数据最小化**：只存题目/卡点和复习所需状态；不额外收集无关个人信息。退出或清除数据的具体产品能力以平台和后端真实支持为准。
+287-
+288:### 8.8 后端接口对接（`wx.request`）
+289-
+290:Node 后端目前已完成 13 个接口并通过 26 项内部检查。AIUI 端通过适配层调用，不在页面组件中散落网络代码。以下是按学习流程整理的**用途映射**，不是声称后端已有这些同名路由或字段；集成时须逐项映射到既有 13 个接口的真实方法、路径、请求体、响应体、错误码和身份策略。若某用途没有对应接口，则明确降级或纳入实际补充开发，不伪造已有能力。
+291-
+292:| 接口用途（策划映射） | 调用时机 | AIUI 侧处理 |
+293-|---|---|---|
+294:| 题库/案例查询 | 确认题目或章节后 | 通过 `wx.request` 适配到真实查询接口；只将已核对命中内容进入辅导 |
+295-| 练习/检查点读取 | 创建练习或进入某级检查点 | 读取已配置题目与判定依据；若响应不完整则停止升级 |
+296-| 卡点/易错点查询 | 学生描述卡点或复习错题时 | 关联既有标签和解释；未知标签不强行映射 |
+297-| 检查结果提交/记录 | 检查点完成后 | 按真实契约记录必要结果；超时/失败不将待处理状态标为已同步 |
+298-| 错题本读取 | 打开错题页或恢复复习 | 仅请求当前 `userScope` 可见条目；空列表与请求失败分别呈现 |
+299:| 错题/卡点更新 | 新增错题或完成复习后 | 按实际接口写入；必要时保留本地待同步标记并安全重试 |
+300:| 内容/服务能力查询 | 需要确认服务可用或内容版本时 | 仅在现有 13 接口中确有对应契约时使用；不可用则采用明确的离线/暂停策略 |
+301-
+302:`wx.request` 使用 AIUI 提供的兼容 API；网络域名配置、超时、请求头、响应解析和错误处理按官方环境及现有 Node 服务部署配置落实。接口表中的逻辑分组不代表 13 个接口的具体名称或数量划分，路由清单在联调前补齐并逐条验收。
+303-
+304:### 8.9 Green 单色界面规范
+305-
+306-RokidGlasses 1/2 按 Green 单色显示约束设计。作品样式使用 `#40FF5E` 类主色 token 作为设计基准，同时以真机呈现的绿色通道亮度为准校准；不能依靠红色、蓝色或色相差异传递状态。用字重、亮度/透明度、轮廓、留白、位置和分组建立层次，避免大面积高亮造成刺眼或信息混淆。全局规则放在 `app.wxss`，页面差异放 `.ink` 局部样式。
+307-
+308-| 层级 | 计划样式起点（须 Studio/真机校准） | 内容 |
+309-|---|---|---|
+310-| 当前任务标题 | 约 28–32 px、较粗、主色高亮 | 题目简称、当前提示级或复习状态 |
+311-| 正文/提示 | 约 22–26 px、常规字重、清晰行距 | 一条方向/关键步骤、卡点解释、检查问题 |
+312-| 辅助信息 | 约 18–20 px、较低亮度/透明度或细轮廓 | 题目来源、步骤序号、同步状态；不承载关键指令 |
+313-| 操作提示 | 单屏少量、短动词、明确轮廓 | “回答检查点”“再说一遍”“结束”等当前可用操作 |
+314-
+315:以上字号是本作品的初始设计值，不是官方强制尺寸；需结合 AIUI Studio 预览、模拟眼镜按键及目标设备可读性验证。提示卡片一次聚焦一个概念，使用边框/分隔线和空间分组。公式优先分行呈现，保留变量定义与必要上下标；复杂表达分步骤播报/显示，避免横向溢出。任何状态同时用文字、图形/轮廓或布局区别，不以单一亮度差作为唯一提示。
+316-
+317:### 8.10 开发工具链与实现流程
+318-
+319:1. **创建工程**：按官方命令 `npm create @yodaos-pkg/aiui-agent` 建立工程，从生成的 `app.json`、页面与组件模板出发；不从浏览器网站或传统小程序框架套壳。
+320:2. **编码助手上下文**：计划安装官方 `aiui-dev` Skill：`npx skills add https://github.com/yodaos-project/AIUI --skill aiui-dev`。用它核对当前 AIUI 框架、组件、API 和显示规范；Skill 作为开发参考，不代替平台 schema 和设备验证。
+321:3. **页面迭代**：在 AIUI Studio 浏览器环境创建/编辑项目、预览页面并模拟眼镜按键；先验证 Home/Tutor/Mistakes 路径和状态转换，再联调语音与服务。
+322:4. **运行时约束**：使用 AIUI 支持的 JS、WXML 结构、WXSS 样式和 AIUI 组件/API；可以调用 AIUI 提供的 `wx` 兼容接口（如 `wx.request`），不假定浏览器 DOM、浏览器存储、Node 原生模块或通用小程序运行时能力可用。
+323:5. **后端联调**：对齐现有 13 个接口的真实契约，设置目标服务环境，覆盖成功、空结果、错误、超时和用户作用域隔离，不在客户端硬编码未经核实的路由。
+324-
+325:### 8.11 AIX 检查、预览和打包计划
+326-
+327-发布准备阶段使用官方 AIX CLI：
+328-
+329-```sh
+330-npm install -g @yodaos-pkg/aix-cli
+--
+333-aix pack
+334-```
+335-
+336-`aix check` 检查工程与包配置；`aix preview` 预览待发版本；`aix pack` 生成可分发 AIX 包。以上命令目前是计划步骤，不代表本工程已经执行或通过。打包前核对 `app.json` 的 Page/Widget/Agent Worker/权限声明、package 依赖、图标/资源和服务配置；包生成后记录版本、校验结果与文件。随后通过设备调试流程安装到目标眼镜，核实安装包与提交包一致。
+337-
+338:### 8.12 设备验证清单
+339-
+340-- 安装、启动、页面切换及关闭最后入口；确认 `foreground` Worker 生命周期与临时态重置符合设计。
+341-- 实际授予/拒绝麦克风权限，验证语音开始、连续意图、重复播报、识别不清时澄清和结束流程。
+342-- 验证方向提示、检查点正确升级、错误留级、关键步骤检查点、完整拆解及最终答案边界。
+343-- 打开错题本，验证记录按用户作用域展示、卡点可复现、复习结果可保存；断网重开后验证持久恢复和同步提示。
+344-- 检查公式换行、字号、亮度、行数、卡片位置、Widget `1x2` overlay 呈现和眼镜操作可达性；确认没有依赖彩色状态编码。
+345-- 测试服务成功、空内容、超时、错误响应、题库外和条件不足；确认不泄露其他用户记录、不把失败标记为答对。
+346-- 记录设备型号、包版本、步骤、结果和未解决问题；在实际完成前不标记“真机已通过”。
+347-
+348:### 8.13 提审与上架步骤
+349-
+350-1. 完成工程 schema 与权限检查，执行 `aix check` 并处理阻断项。
+351:2. 在 AIUI Studio 执行 `aix preview` 对应预览，模拟眼镜按键并复核完整辅导和错题复习流程。
+352-3. 执行 `aix pack` 生成待分发包，核对包版本、配置、资源和服务环境。
+353:4. 通过 AIUI 设备调试将包安装到眼镜，按 8.12 清单验证真实显示、语音输入、生命周期、网络及权限；保存实际测试记录。
+354-5. 整理作品说明、演示材料、隐私/权限说明和平台要求的其他资料，确保文字不把计划描述成已完成事实。
+355-6. 按赛事/平台正式流程提交审核；按审核反馈修正后重新走相应检查。平台审核通过并实际发布前，不声称已经上架。
+356-
+357:### 8.14 架构风险与降级
+358-
+359:| 风险点 | AIUI 层处理 | 产品降级 |
+360-|---|---|---|
+361:| AIUI schema/权限字段随工具版本变化 | 从当前脚手架生成声明；按官方 schema 与 `aix check` 修正，不复制未经核验的旧字段 | 权限不可用时不启用语音辅导，明确告知并等待用户授权/退出 |
+362-| Worker 关闭后内存状态丢失 | 入口关闭前写入平台支持的持久存储；恢复时读取并确认 | 无法恢复则说明会话中断，重新选择题目，不伪造连续进度 |
+363-| 网络中断 | 服务层区分超时、无内容与业务错误；可恢复数据带同步标记 | 仅继续已在本地且经核对的当前材料，否则暂停；不生成未核对讲解 |
+364-| 识别错误或串题 | 题目/卡点先复述确认；槽位不完整则追问 | 保持原状态，可重复识别/播报，不改变提示级别 |
+365-| 题库外或服务返回未核对内容 | 仅允许已核对的内容进入教学状态 | 诚实说明没把握，拒绝猜测性答案 |
+366-| Green 单色显示压缩信息层次 | 通过字号、字重、透明度、轮廓和留白组织；Studio 后上真机复验 | 将长推导切段，保持语音优先与每屏操作数量适当 |
+367-
+368:以上架构将审核所需的 AIUI 工程结构、行为边界、状态机、组件职责、存储、接口、Green 显示、工具链、设备验证和平台提审路径具体化。实施状态仍以实际代码、工具结果和设备记录为准。
+
+--- backend README ---
+# Rokid SpatialJoy“耳边精讲”自有后端（离线题库服务）
+
+为 SpatialJoy 提供案例检索、逐步讲解、演示练习批改、易错点查询和本地错题本。
+
+## 数据来源
+
+题库 JSON 逐字提取自 PAYATHON 应用 `lib/explain/bank.ts` 与 `lib/study.ts`，包含 31 个精讲案例、24 道演示练习题和 31 条易错点。实测易错点为 31 条，设计文档的“30 条”有误。易错点逐条对应案例。
+
+案例的 `correction` 字段本身写明“演示用例，手写，非肖1000原题，未引用教材页码”。这些内容是演示题库，不是真题，也不是教材原文。
+
+## 技术选型与启动
+
+服务使用本机 Node.js v24 和内置 `http` 模块，不依赖第三方包，也不调用外部 API。零依赖所以离线可跑，部署就是一个 `server.js` 加三个题库 JSON。首次写入错题后会在 `data/` 下生成 `wrong.json`。
+
+在此目录运行：
+
+```sh
+node server.js
+```
+
+默认监听 `http://127.0.0.1:8787`。可以用 `PORT` 环境变量指定端口，例如 `PORT=9000 node server.js`。启动日志会显示监听地址与案例、练习、易错点条数。
+
+所有响应均为 JSON，成功响应使用 `{ "ok": true, "data": ... }`，失败响应使用 `{ "ok": false, "error": { "code": "...", "message": "..." } }`。
+
+## 接口清单
+
+| 方法 | 路径 | 用途 | 成功示例 | 未命中或 404 示例 |
+| --- | --- | --- | --- | --- |
+| GET | `/health` | 健康检查与数据条数 | `{"ok":true,"data":{"status":"ok","cases":31,"practice":24,"pitfalls":31,"version":"1.0.0"}}` | 不适用 |
+| GET | `/api/search?q=关键词` | 按案例关键词评分，返回最高分案例及 `source` 第一段 | `{"ok":true,"data":{"found":true,"query":"普遍性","match":{"id":"pol-contradiction",...},"keyPoint":"矛盾的普遍性指矛盾存在于一切事物中、贯穿于事物发展过程的始终","message":"已找到匹配案例。"}}` | `{"ok":true,"data":{"found":false,"query":"未收录题干","match":null,"keyPoint":null,"message":"题库里没有这道题，无法讲解，答案不能现编。"}}`；缺少 `q` 返回 400 `missing_query` |
+| GET | `/api/cases` | 轻量案例列表 | `{"ok":true,"data":[{"id":"pol-contradiction","title":"矛盾的普遍性与特殊性","topic":"政治 · 唯物辩证法","subject":"政治","chapter":"马原","type":"材料","keywords":["矛盾","普遍性"]}]}` | 不适用，始终返回案例列表 |
+| GET | `/api/cases/:id` | 返回案例全部原字段 | `{"ok":true,"data":{"id":"pol-contradiction","title":"矛盾的普遍性与特殊性",...}}` | `{"ok":false,"error":{"code":"case_not_found","message":"题库里没有这个案例。"}}` |
+| GET | `/api/cases/:id/steps` | 依次返回 `source`、`correction`、`exam`、`pitfall` 原文 | `{"ok":true,"data":{"caseId":"pol-contradiction","title":"矛盾的普遍性与特殊性","steps":[{"n":1,"title":"书上原解","text":"案例 source 原文"},...]}}` | `{"ok":false,"error":{"code":"case_not_found","message":"题库里没有这个案例。"}}` |
+| GET | `/api/practice?caseId=xxx` | 获取该案例的全部变式题，不返回答案或解析 | `{"ok":true,"data":{"found":true,"caseId":"pol-contradiction","questions":[{"id":"practice-pol-contradiction","type":"材料","stem":"演示练习题，非真题……","options":[]}]}}` | 无对应练习题时 `{"ok":true,"data":{"found":false,"caseId":"...","questions":[],"message":"该案例暂无变式练习题，不现编。"}}`；案例不存在返回 404 `case_not_found` |
+| GET | `/api/practice/:id` | 获取单道题的题干、选项、题型和科目章节 | `{"ok":true,"data":{"stem":"演示练习题，非真题……","options":[],"type":"材料","subject":"政治","chapter":"马原"}}` | `{"ok":false,"error":{"code":"question_not_found","message":"题库里没有这道练习题。"}}` |
+| POST | `/api/practice/:id/answer` | 自动批改；开放题按要点子串包含比对 | `{"ok":true,"data":{"correct":true,"grading":"keyword-match","matchedPoints":4,"totalPoints":4,"explanation":"原题解析全文","pitfallId":"pol-contradiction"}}` | 答错返回 `correct:false`、正确答案或开放题 `referencePoints` 与对应案例易错点，不返回解析全文；无 `answer` 返回 400 `missing_answer`，题目不存在返回 404 `question_not_found` |
+| GET | `/api/pitfalls` | 返回易错点投影，可用 `?subject=政治` 精确筛选 | `{"ok":true,"data":[{"id":"pol-contradiction","subject":"政治","chapter":"马原","title":"矛盾的普遍性与特殊性","cause":"...","correct":"...","examTip":"...","originCaseId":"pol-contradiction"}]}` | 科目无匹配时 `{"ok":true,"data":[]}` |
+| POST | `/api/wrong` | 手动记一道错题；允许的 `failureReason` 为“概念不清 / 计算失误 / 审题错误 / 方法不对”，省略时默认为“审题错误” | `{"ok":true,"data":{"questionId":"practice-pol-contradiction","subject":"政治","wrongCount":1,"firstAt":"2026-12-10T12:00:00.000Z","lastAt":"2026-12-10T12:00:00.000Z","mastered":false,"masteredAt":null,"correctStreak":0}}` | 题目不存在返回 404 `question_not_found`；错因非法返回 400 `invalid_failure_reason` |
+| GET | `/api/wrong` | 未掌握错题在前，各组按 `lastAt` 倒序 | `{"ok":true,"data":[{"questionId":"practice-pol-contradiction","subject":"政治","wrongCount":1,...}]}` | 无错题时 `{"ok":true,"data":[]}` |
+| POST | `/api/wrong/:questionId/mastered` | 标记错题已掌握并记录时间 | `{"ok":true,"data":{"questionId":"practice-pol-contradiction","mastered":true,"masteredAt":"2026-12-10T12:00:00.000Z",...}}` | `{"ok":false,"error":{"code":"wrong_entry_not_found","message":"错题本里没有这道题。"}}` |
+| GET | `/api/review` | 返回最近的最多 3 道未掌握错题及易错点总数 | `{"ok":true,"data":{"dueCount":1,"review":[{"questionId":"practice-pol-contradiction","stem":"演示练习题，非真题……","pitfall":{"title":"矛盾的普遍性与特殊性","cause":"..."}}],"unmasteredPitfalls":31}}` | 无未掌握错题时 `{"ok":true,"data":{"dueCount":0,"review":[],"unmasteredPitfalls":31}}` |
+
+## curl 示例
+
+启动服务后，每个接口可用以下命令调用。
+
+```sh
+curl 'http://127.0.0.1:8787/health'
+```
+
+```sh
+curl --get --data-urlencode 'q=普遍性' 'http://127.0.0.1:8787/api/search'
+```
+
+```sh
+curl 'http://127.0.0.1:8787/api/cases'
+```
+
+```sh
+curl 'http://127.0.0.1:8787/api/cases/pol-contradiction'
+```
+
+```sh
+curl 'http://127.0.0.1:8787/api/cases/pol-contradiction/steps'
+```
+
+```sh
+curl 'http://127.0.0.1:8787/api/practice?caseId=pol-contradiction'
+```
+
+```sh
+curl 'http://127.0.0.1:8787/api/practice/practice-pol-contradiction'
+```
+
+```sh
+curl -X POST 'http://127.0.0.1:8787/api/practice/practice-pol-contradiction/answer' \
+  -H 'Content-Type: application/json' \
+  -d '{"answer":"矛盾普遍性指矛盾存在于一切事物中并贯穿发展过程始终。矛盾特殊性指不同事物以及同一事物不同发展阶段的矛盾各有特点。普遍性寓于特殊性之中并通过特殊性表现，特殊性也离不开普遍性。方法论上要坚持具体问题具体分析。"}'
+```
+
+```sh
+curl 'http://127.0.0.1:8787/api/pitfalls?subject=%E6%94%BF%E6%B2%BB'
+```
+
+```sh
+curl -X POST 'http://127.0.0.1:8787/api/wrong' \
+  -H 'Content-Type: application/json' \
+  -d '{"questionId":"practice-pol-contradiction","failureReason":"审题错误"}'
+```
+
+```sh
+curl 'http://127.0.0.1:8787/api/wrong'
+```
+
+```sh
+curl -X POST 'http://127.0.0.1:8787/api/wrong/practice-pol-contradiction/mastered'
+```
+
+```sh
+curl 'http://127.0.0.1:8787/api/review'
+```
+
+## AIUI 接入
+
+服务部署到公网域名后，AIUI 侧可用 `createOpenAPI()` 调用。地址格式示例为 `https://api.example.com/api/search?q=...`，其中 `api.example.com` 仅表示部署域名格式。上线前将下面的 `baseURL` 替换为实际服务域名。
+
+```js
+const spatialJoyApi = createOpenAPI({
+  baseURL: 'https://<部署域名>', // 上线前替换为实际服务域名
+});
+
+async function explainQuestion(userQuestion) {
+  const searchResponse = await spatialJoyApi.get('/api/search', {
+    params: { q: userQuestion },
+  });
+  const result = searchResponse.data.data;
+
+  if (!result.found) {
+    return '题库里没有这道题';
+  }
+
+  const stepsResponse = await spatialJoyApi.get(
+    `/api/cases/${result.match.id}/steps`,
+  );
+  return stepsResponse.data.data.steps.map((step) => step.text);
+}
+```
+
+AIUI 对话先调用 `/api/search` 检索题库，`found` 为 `false` 就回答“题库里没有这道题”，不让模型自由生成题库答案。分步讲解逐字使用 `/api/cases/:id/steps` 返回的 `text`。
+
+## 范围与待办
+
+- 无 FSRS，不调用外部 API，不处理支付，也不提供通用搜题。
+- 需要先部署到公网域名，AIUI 才能从公网调用。
+- 错题本目前保存在服务端单文件 `data/wrong.json`。AIUI Agent Worker 侧以后如需按用户隔离，需要在请求里增加 `userId` 并按用户分文件，当前版本不做。
+
+--- backend files ---
+../../competitions-2027/rokid/backend/README.md
+../../competitions-2027/rokid/backend/data/cases.json
+../../competitions-2027/rokid/backend/data/pitfalls.json
+../../competitions-2027/rokid/backend/data/practice.json
+../../competitions-2027/rokid/backend/data/wrong.json
+../../competitions-2027/rokid/backend/logs/codex-build-prompt.txt
+../../competitions-2027/rokid/backend/logs/codex-build.log
+../../competitions-2027/rokid/backend/logs/extract-check/explain/bank.js
+../../competitions-2027/rokid/backend/logs/extract-check/explain/parse.js
+../../competitions-2027/rokid/backend/logs/extract-check/study.js
+../../competitions-2027/rokid/backend/logs/server-run.log
+../../competitions-2027/rokid/backend/logs/verify.log
+../../competitions-2027/rokid/backend/logs/verify.sh
+../../competitions-2027/rokid/backend/server.js
+
+**Reading proposal chapter 8**
+codex
+The workspace is clean aside from supplied notes; I’m checking the architecture and API contracts before scaffolding.
+exec
+/bin/bash -lc "sed -n '1,260p' ../../competitions-2027/rokid/backend/README.md" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 0ms:
+# Rokid SpatialJoy“耳边精讲”自有后端（离线题库服务）
+
+为 SpatialJoy 提供案例检索、逐步讲解、演示练习批改、易错点查询和本地错题本。
+
+## 数据来源
+
+题库 JSON 逐字提取自 PAYATHON 应用 `lib/explain/bank.ts` 与 `lib/study.ts`，包含 31 个精讲案例、24 道演示练习题和 31 条易错点。实测易错点为 31 条，设计文档的“30 条”有误。易错点逐条对应案例。
+
+案例的 `correction` 字段本身写明“演示用例，手写，非肖1000原题，未引用教材页码”。这些内容是演示题库，不是真题，也不是教材原文。
+
+## 技术选型与启动
+
+服务使用本机 Node.js v24 和内置 `http` 模块，不依赖第三方包，也不调用外部 API。零依赖所以离线可跑，部署就是一个 `server.js` 加三个题库 JSON。首次写入错题后会在 `data/` 下生成 `wrong.json`。
+
+在此目录运行：
+
+```sh
+node server.js
+```
+
+默认监听 `http://127.0.0.1:8787`。可以用 `PORT` 环境变量指定端口，例如 `PORT=9000 node server.js`。启动日志会显示监听地址与案例、练习、易错点条数。
+
+所有响应均为 JSON，成功响应使用 `{ "ok": true, "data": ... }`，失败响应使用 `{ "ok": false, "error": { "code": "...", "message": "..." } }`。
+
+## 接口清单
+
+| 方法 | 路径 | 用途 | 成功示例 | 未命中或 404 示例 |
+| --- | --- | --- | --- | --- |
+| GET | `/health` | 健康检查与数据条数 | `{"ok":true,"data":{"status":"ok","cases":31,"practice":24,"pitfalls":31,"version":"1.0.0"}}` | 不适用 |
+| GET | `/api/search?q=关键词` | 按案例关键词评分，返回最高分案例及 `source` 第一段 | `{"ok":true,"data":{"found":true,"query":"普遍性","match":{"id":"pol-contradiction",...},"keyPoint":"矛盾的普遍性指矛盾存在于一切事物中、贯穿于事物发展过程的始终","message":"已找到匹配案例。"}}` | `{"ok":true,"data":{"found":false,"query":"未收录题干","match":null,"keyPoint":null,"message":"题库里没有这道题，无法讲解，答案不能现编。"}}`；缺少 `q` 返回 400 `missing_query` |
+| GET | `/api/cases` | 轻量案例列表 | `{"ok":true,"data":[{"id":"pol-contradiction","title":"矛盾的普遍性与特殊性","topic":"政治 · 唯物辩证法","subject":"政治","chapter":"马原","type":"材料","keywords":["矛盾","普遍性"]}]}` | 不适用，始终返回案例列表 |
+| GET | `/api/cases/:id` | 返回案例全部原字段 | `{"ok":true,"data":{"id":"pol-contradiction","title":"矛盾的普遍性与特殊性",...}}` | `{"ok":false,"error":{"code":"case_not_found","message":"题库里没有这个案例。"}}` |
+| GET | `/api/cases/:id/steps` | 依次返回 `source`、`correction`、`exam`、`pitfall` 原文 | `{"ok":true,"data":{"caseId":"pol-contradiction","title":"矛盾的普遍性与特殊性","steps":[{"n":1,"title":"书上原解","text":"案例 source 原文"},...]}}` | `{"ok":false,"error":{"code":"case_not_found","message":"题库里没有这个案例。"}}` |
+| GET | `/api/practice?caseId=xxx` | 获取该案例的全部变式题，不返回答案或解析 | `{"ok":true,"data":{"found":true,"caseId":"pol-contradiction","questions":[{"id":"practice-pol-contradiction","type":"材料","stem":"演示练习题，非真题……","options":[]}]}}` | 无对应练习题时 `{"ok":true,"data":{"found":false,"caseId":"...","questions":[],"message":"该案例暂无变式练习题，不现编。"}}`；案例不存在返回 404 `case_not_found` |
+| GET | `/api/practice/:id` | 获取单道题的题干、选项、题型和科目章节 | `{"ok":true,"data":{"stem":"演示练习题，非真题……","options":[],"type":"材料","subject":"政治","chapter":"马原"}}` | `{"ok":false,"error":{"code":"question_not_found","message":"题库里没有这道练习题。"}}` |
+| POST | `/api/practice/:id/answer` | 自动批改；开放题按要点子串包含比对 | `{"ok":true,"data":{"correct":true,"grading":"keyword-match","matchedPoints":4,"totalPoints":4,"explanation":"原题解析全文","pitfallId":"pol-contradiction"}}` | 答错返回 `correct:false`、正确答案或开放题 `referencePoints` 与对应案例易错点，不返回解析全文；无 `answer` 返回 400 `missing_answer`，题目不存在返回 404 `question_not_found` |
+| GET | `/api/pitfalls` | 返回易错点投影，可用 `?subject=政治` 精确筛选 | `{"ok":true,"data":[{"id":"pol-contradiction","subject":"政治","chapter":"马原","title":"矛盾的普遍性与特殊性","cause":"...","correct":"...","examTip":"...","originCaseId":"pol-contradiction"}]}` | 科目无匹配时 `{"ok":true,"data":[]}` |
+| POST | `/api/wrong` | 手动记一道错题；允许的 `failureReason` 为“概念不清 / 计算失误 / 审题错误 / 方法不对”，省略时默认为“审题错误” | `{"ok":true,"data":{"questionId":"practice-pol-contradiction","subject":"政治","wrongCount":1,"firstAt":"2026-12-10T12:00:00.000Z","lastAt":"2026-12-10T12:00:00.000Z","mastered":false,"masteredAt":null,"correctStreak":0}}` | 题目不存在返回 404 `question_not_found`；错因非法返回 400 `invalid_failure_reason` |
+| GET | `/api/wrong` | 未掌握错题在前，各组按 `lastAt` 倒序 | `{"ok":true,"data":[{"questionId":"practice-pol-contradiction","subject":"政治","wrongCount":1,...}]}` | 无错题时 `{"ok":true,"data":[]}` |
+| POST | `/api/wrong/:questionId/mastered` | 标记错题已掌握并记录时间 | `{"ok":true,"data":{"questionId":"practice-pol-contradiction","mastered":true,"masteredAt":"2026-12-10T12:00:00.000Z",...}}` | `{"ok":false,"error":{"code":"wrong_entry_not_found","message":"错题本里没有这道题。"}}` |
+| GET | `/api/review` | 返回最近的最多 3 道未掌握错题及易错点总数 | `{"ok":true,"data":{"dueCount":1,"review":[{"questionId":"practice-pol-contradiction","stem":"演示练习题，非真题……","pitfall":{"title":"矛盾的普遍性与特殊性","cause":"..."}}],"unmasteredPitfalls":31}}` | 无未掌握错题时 `{"ok":true,"data":{"dueCount":0,"review":[],"unmasteredPitfalls":31}}` |
+
+## curl 示例
+
+启动服务后，每个接口可用以下命令调用。
+
+```sh
+curl 'http://127.0.0.1:8787/health'
+```
+
+```sh
+curl --get --data-urlencode 'q=普遍性' 'http://127.0.0.1:8787/api/search'
+```
+
+```sh
+curl 'http://127.0.0.1:8787/api/cases'
+```
+
+```sh
+curl 'http://127.0.0.1:8787/api/cases/pol-contradiction'
+```
+
+```sh
+curl 'http://127.0.0.1:8787/api/cases/pol-contradiction/steps'
+```
+
+```sh
+curl 'http://127.0.0.1:8787/api/practice?caseId=pol-contradiction'
+```
+
+```sh
+curl 'http://127.0.0.1:8787/api/practice/practice-pol-contradiction'
+```
+
+```sh
+curl -X POST 'http://127.0.0.1:8787/api/practice/practice-pol-contradiction/answer' \
+  -H 'Content-Type: application/json' \
+  -d '{"answer":"矛盾普遍性指矛盾存在于一切事物中并贯穿发展过程始终。矛盾特殊性指不同事物以及同一事物不同发展阶段的矛盾各有特点。普遍性寓于特殊性之中并通过特殊性表现，特殊性也离不开普遍性。方法论上要坚持具体问题具体分析。"}'
+```
+
+```sh
+curl 'http://127.0.0.1:8787/api/pitfalls?subject=%E6%94%BF%E6%B2%BB'
+```
+
+```sh
+curl -X POST 'http://127.0.0.1:8787/api/wrong' \
+  -H 'Content-Type: application/json' \
+  -d '{"questionId":"practice-pol-contradiction","failureReason":"审题错误"}'
+```
+
+```sh
+curl 'http://127.0.0.1:8787/api/wrong'
+```
+
+```sh
+curl -X POST 'http://127.0.0.1:8787/api/wrong/practice-pol-contradiction/mastered'
+```
+
+```sh
+curl 'http://127.0.0.1:8787/api/review'
+```
+
+## AIUI 接入
+
+服务部署到公网域名后，AIUI 侧可用 `createOpenAPI()` 调用。地址格式示例为 `https://api.example.com/api/search?q=...`，其中 `api.example.com` 仅表示部署域名格式。上线前将下面的 `baseURL` 替换为实际服务域名。
+
+```js
+const spatialJoyApi = createOpenAPI({
+  baseURL: 'https://<部署域名>', // 上线前替换为实际服务域名
+});
+
+async function explainQuestion(userQuestion) {
+  const searchResponse = await spatialJoyApi.get('/api/search', {
+    params: { q: userQuestion },
+  });
+  const result = searchResponse.data.data;
+
+  if (!result.found) {
+    return '题库里没有这道题';
+  }
+
+  const stepsResponse = await spatialJoyApi.get(
+    `/api/cases/${result.match.id}/steps`,
+  );
+  return stepsResponse.data.data.steps.map((step) => step.text);
+}
+```
+
+AIUI 对话先调用 `/api/search` 检索题库，`found` 为 `false` 就回答“题库里没有这道题”，不让模型自由生成题库答案。分步讲解逐字使用 `/api/cases/:id/steps` 返回的 `text`。
+
+## 范围与待办
+
+- 无 FSRS，不调用外部 API，不处理支付，也不提供通用搜题。
+- 需要先部署到公网域名，AIUI 才能从公网调用。
+- 错题本目前保存在服务端单文件 `data/wrong.json`。AIUI Agent Worker 侧以后如需按用户隔离，需要在请求里增加 `userId` 并按用户分文件，当前版本不做。
+
+exec
+/bin/bash -lc "cat PROMPT.md; printf '\\n--- proposal architecture section ---\\n'; rg -n '"'^## 八|''^### 8|第八章|架构|状态管理|页面结构|数据流'"' ../revision/proposal-v2.md" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 0ms:
+Build Rokid AIUI agent project 《耳边精讲》 in this directory, ready to import into AIUI Studio/Editor and submit for review (except user login/Agent ID).
+
+Context: proposal at ../revision/proposal-v2.md chapter 8 architecture; backend at ../../competitions-2027/rokid/backend/ (Node zero-dep, 13 APIs, 31 cases/24 practice/31 pitfalls, README there). NOTE backend data is actually politics demo bank, proposal says quantum/physics - do NOT fabricate; in README flag this mismatch clearly, keep agent subject-agnostic (题库辅导).
+
+AIUI facts (official open.rokid.com/aiui, crawled 2026-12-30): project = AGENTS.md + app.json + app.js + app.wxss + package.json; pages/*.ink, widgets, agentWorkers in app.json e.g. {"agentWorkers":[{"name":"shared-state","script":"workers/shared-state.js","trigger":{"type":"open"},"lifetime":"foreground"}]}; Worker no UI no fetch, network from Page/Widget via fetch/wx.request, localStorage/wx.getStorageSync available, wx.speech.startRecognition/playTTS; .ink = <page><view><text>{{}}</text><button bindtap></button></view></page> + script setup + style; Green monochrome display #40FF5E, NO dark navy/blue backgrounds anywhere; AIX CLI: aix check/preview/pack.
+
+Deliver:
+1. AGENTS.md behavior constraints (3-level hints, checkpoint gate, never direct final answer, honest out-of-bank).
+2. app.json pages home/tutor/mistakes, widget review-card 1x2 overlay, agentWorker foreground. Mark schema fields needing scaffold verification in README.
+3. pages home/tutor/mistakes index.ink, widgets/review-card/index.ink, workers/session-sync.js, services/api.js (configurable BASE_URL placeholder, fetch with timeout, offline fallback with embedded sample cases so demo works without server), services/tutor-flow.js (pure state machine L1->checkpoint->L2->checkpoint->L3, illegal transitions rejected, unit-testable in Node), services/session-store.js.
+4. tests/tutor-flow.test.mjs node --test covering upgrade only on correct, wrong stays, no skip to L3, out-of-bank honest.
+5. README.md: import to AIUI Studio/Editor steps, aix check/preview/pack,真机 install via Rokid AI App, 提审资料清单, Agent ID获取步骤 (progress page field), 卡点 list, backend deploy need + data mismatch flag.
+6. listing/ 提审文案: name/tagline/description/permissions declaration/privacy, screenshot checklist. Light background only.
+Run node --test yourself, fix failures. No npm installs (sandbox no network). Report files + test result.
+--- proposal architecture section ---
+3:**审核意见回应：补充 AIUI 工程、交互、状态管理、工具链与提审验证架构**
+26:本项目当前已完成零依赖 Node 服务，提供 13 个接口，26 项内部检查通过；量子力学与普通物理题库包含 31 个精讲案例、24 道练习和 31 个易错点，均已人工核对。当前没有真实用户。以上后端和内容基础不等于 AIUI 端已完成或真机已验证；本稿新增 AIUI 架构与验证路径，目标是把后端能力落实为可运行、可检查、可提交的 AIUI 智能体。
+99:当前没有真实用户，也没有在本稿中宣称 AIUI Agent 已安装、AIX 已通过检查、真机已运行或作品已上架。下一阶段将按第八章搭建 AIUI 工程，核对后端实际接口契约，在 AIUI Studio 预览与模拟按键，再进行设备调试安装和真机检查；只有完成相应验证后才更新状态。
+135:## 八、AIUI技术架构
+137:本章针对审核意见“缺乏 AIUI 技术架构”说明作品如何落在 AIUI 工程模型中。以下是拟实施架构，不是已完成的代码或上架状态。AIUI 应用按官方工程组织：`AGENTS.md` 描述智能体身份、能力、指令和行为边界；`app.json` 声明 Page、Widget、Agent Worker、窗口和权限；`app.js` 管理应用级生命周期；`app.wxss` 提供全局样式；`package.json` 管理工程依赖和脚本。Page 放在 `pages/`，Widget 放在 `widgets/`，无界面 Agent Worker 放在 `workers/`。
+139:### 8.1 工程目录建议
+168:### 8.2 `AGENTS.md` 行为约束
+185:### 8.3 `app.json` 声明示例
+216:### 8.4 Page、Widget、Worker 分工
+229:### 8.5 `.ink` 页面与状态
+231:每个 Page/Widget 可用 AIUI `.ink` 单文件组织配置、逻辑、结构与样式：`<script def>` 放页面/组件定义配置，`<script setup>` 放交互逻辑，页面结构区放可见内容，`<style>` 放局部样式。下面是结构示意，具体标签、组件和脚本写法以 AIUI 脚手架和官方组件 API 为准：
+253:### 8.6 语音意图、槽位与状态机
+280:### 8.7 状态存储与用户隔离
+288:### 8.8 后端接口对接（`wx.request`）
+304:### 8.9 Green 单色界面规范
+317:### 8.10 开发工具链与实现流程
+325:### 8.11 AIX 检查、预览和打包计划
+338:### 8.12 设备验证清单
+348:### 8.13 提审与上架步骤
+357:### 8.14 架构风险与降级
+368:以上架构将审核所需的 AIUI 工程结构、行为边界、状态机、组件职责、存储、接口、Green 显示、工具链、设备验证和平台提审路径具体化。实施状态仍以实际代码、工具结果和设备记录为准。
+
+exec
+/bin/bash -lc 'rg -n "createServer|/api/|pathname|searchParams|module.exports|export" ../../competitions-2027/rokid/backend/server.js' in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 0ms:
+226:    const pathname = url.pathname;
+229:    if (method === 'GET' && pathname === '/health') {
+240:    if (method === 'GET' && pathname === '/api/search') {
+241:      const query = url.searchParams.get('q');
+284:    if (method === 'GET' && pathname === '/api/cases') {
+297:    const stepsMatch = pathname.match(/^\/api\/cases\/([^/]+)\/steps$/);
+313:    const caseMatch = pathname.match(/^\/api\/cases\/([^/]+)$/);
+319:    if (method === 'GET' && pathname === '/api/practice') {
+320:      const caseId = url.searchParams.get('caseId');
+339:    const answerMatch = pathname.match(/^\/api\/practice\/([^/]+)\/answer$/);
+357:    const questionMatch = pathname.match(/^\/api\/practice\/([^/]+)$/);
+370:    if (method === 'GET' && pathname === '/api/pitfalls') {
+371:      const subject = url.searchParams.get('subject');
+386:    if (method === 'POST' && pathname === '/api/wrong') {
+403:    if (method === 'GET' && pathname === '/api/wrong') {
+408:    const masteredMatch = pathname.match(/^\/api\/wrong\/([^/]+)\/mastered$/);
+423:    if (method === 'GET' && pathname === '/api/review') {
+460:const server = http.createServer(handleRequest);
+
+**Reading architecture**
+exec
+/bin/bash -lc "sed -n '135,368p' ../revision/proposal-v2.md; printf '\\n--- server response logic ---\\n'; sed -n '220,455p' ../../competitions-2027/rokid/backend/server.js; printf '\\n--- available node ---\\n'; node --version" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 0ms:
+## 八、AIUI技术架构
+
+本章针对审核意见“缺乏 AIUI 技术架构”说明作品如何落在 AIUI 工程模型中。以下是拟实施架构，不是已完成的代码或上架状态。AIUI 应用按官方工程组织：`AGENTS.md` 描述智能体身份、能力、指令和行为边界；`app.json` 声明 Page、Widget、Agent Worker、窗口和权限；`app.js` 管理应用级生命周期；`app.wxss` 提供全局样式；`package.json` 管理工程依赖和脚本。Page 放在 `pages/`，Widget 放在 `widgets/`，无界面 Agent Worker 放在 `workers/`。
+
+### 8.1 工程目录建议
+
+```text
+erbian-jingjiang/
+├── AGENTS.md
+├── app.json
+├── app.js
+├── app.wxss
+├── package.json
+├── pages/
+│   ├── home/
+│   │   └── index.ink
+│   ├── tutor/
+│   │   └── index.ink
+│   └── mistakes/
+│       └── index.ink
+├── widgets/
+│   └── review-card/
+│       └── index.ink
+├── workers/
+│   └── session-sync.js
+└── services/
+    ├── api.js
+    ├── session-store.js
+    └── tutor-flow.js
+```
+
+`pages/home/index.ink` 承担入口、开始辅导和错题本导航；`pages/tutor/index.ink` 显示当前题目、卡点、提示级别、检查点和答题反馈；`pages/mistakes/index.ink` 列出当前用户可见的复习条目。`widgets/review-card/index.ink` 是可复用的单张卡点复习组件。`workers/session-sync.js` 只处理前台辅导期间的短期会话协调、队列/同步和恢复触发，不绘制界面。`services/` 是作品自己的业务适配层；其中 `api.js` 用 AIUI 支持的 `wx` 兼容接口（例如 `wx.request`）调用既有 Node 服务，不把浏览器 API 或通用小程序运行时能力当作默认可用能力。
+
+### 8.2 `AGENTS.md` 行为约束
+
+`AGENTS.md` 是智能体的身份、能力、指令和行为边界说明，应将教育策略写成可执行约束，而不是只写宣传文案。拟写内容如下：
+
+```text
+身份：你是《耳边精讲》，面向量子力学与普通物理学习的语音辅导智能体。
+能力：基于已核对题库定位题目、解释卡点、按三级提示引导、检查学生理解、复现错题。
+指令：先确认题目和卡点；依次给方向、关键步骤、完整推理拆解；每级设置检查点。
+升级规则：仅当当前检查点判定正确时进入下一级；答错、含糊或未回答时留在本级并澄清。
+答案边界：任何情况下都不直接报出最终答案；完整拆解讲推理，不替学生完成最后判断/计算。
+诚实边界：题库外、条件不足或依据不充分时明确说没把握，询问补充信息，不编造。
+隐私边界：只读取/写入当前用户作用域所需学习状态；不在回复中泄露其他用户记录。
+表达：语音短句优先；显示只呈现当前题目、当前步骤和必要公式；不得用颜色作为唯一状态线索。
+```
+
+即使模型或识别结果建议越级，Page/业务状态机仍需拒绝不合法转移；行为边界必须同时落在提示词/Agent 指令和业务逻辑校验中，不能只依赖文字承诺。
+
+### 8.3 `app.json` 声明示例
+
+下例表达本作品所需声明：三个 Page、一个复习 Widget、一个前台 Agent Worker、窗口配置和麦克风权限。示例用于说明结构；Widget/Worker 的具体对象形状、窗口字段及麦克风权限标识符，在脚手架生成工程后按当期 AIUI schema 调整并用工具检查，不将此片段冒充已验证的可发布配置。
+
+```json
+{
+  "pages": [
+    "pages/home/index",
+    "pages/tutor/index",
+    "pages/mistakes/index"
+  ],
+  "widgets": [
+    {
+      "path": "widgets/review-card/index",
+      "family": "1x2",
+      "placement": "overlay"
+    }
+  ],
+  "agentWorkers": [
+    {
+      "path": "workers/session-sync.js",
+      "lifecycle": "foreground"
+    }
+  ],
+  "window": {},
+  "permissions": ["microphone"]
+}
+```
+
+AIUI Widget 的 `family` 按官方支持的 `1x1`/`1x2` 规格选择，`placement` 按 `persistent`/`overlay` 选择；本作品将复习卡片设计为可按需显示的 `1x2` overlay，最终以眼镜布局预览确认。Worker 选择 `foreground`，使其在页面入口打开期间持续处理会话；短时独立任务才采用 `instant`。不要假定 `lifecycle`、权限 token 或数组结构就是所有 SDK 版本的最终字段名，必须以当前脚手架与官方 schema 为准。
+
+### 8.4 Page、Widget、Worker 分工
+
+| 组件 | AIUI 工程位置 | 本作品职责 | 生命周期/边界 |
+|---|---|---|---|
+| Home Page | `pages/home/index.ink` | 开始辅导、继续会话、进入错题本；提供简短语音操作提示 | 页面 UI 与入口状态；不承担长期后台同步 |
+| Tutor Page | `pages/tutor/index.ink` | 展示题目确认、卡点、当前提示、检查点和反馈 | 只渲染状态机允许的内容；不能直接越级请求答案 |
+| Mistakes Page | `pages/mistakes/index.ink` | 浏览、选择、开始复习当前用户的错题/卡点 | 通过服务层获取已授权作用域数据 |
+| Review Card Widget | `widgets/review-card/index.ink` | 以 `1x2` overlay 展示一条卡点和复习入口 | 轻量、单任务；Widget 路径/family/placement 在 app.json 声明 |
+| Session Worker | `workers/session-sync.js` | 前台会话消息协调、持久化触发、后端请求队列与失败恢复 | 无界面；`foreground` 在页面打开期间持续，最后入口关闭后内存临时态重置 |
+| App 生命周期 | `app.js` | 初始化应用级配置、恢复入口所需的持久状态 | 仅处理应用级生命周期；不把 Worker 内存当跨次存储 |
+
+Worker 的 `foreground` 模式适合正在辅导或浏览错题的连续交互；如果未来有与页面生命周期无关的一次性轻任务，可单独评估 `instant`。AIUI 的 Worker 是无界面后台执行单元，不用它渲染 Widget 或 Page。
+
+### 8.5 `.ink` 页面与状态
+
+每个 Page/Widget 可用 AIUI `.ink` 单文件组织配置、逻辑、结构与样式：`<script def>` 放页面/组件定义配置，`<script setup>` 放交互逻辑，页面结构区放可见内容，`<style>` 放局部样式。下面是结构示意，具体标签、组件和脚本写法以 AIUI 脚手架和官方组件 API 为准：
+
+```html
+<script def>
+// 页面定义与配置：页面身份、生命周期相关配置等
+</script>
+
+<script setup>
+// 读取当前辅导状态；提交用户语音意图；按状态机结果更新视图
+</script>
+
+<page>
+  <!-- 当前题目 / 当前提示层级 / 检查点 / 简短反馈 -->
+</page>
+
+<style>
+/* 当前页面布局；全局共用规则放 app.wxss */
+</style>
+```
+
+页面也可按工程需要拆为 `.wxml`（结构）、`.wxss`（样式）、`.js`（逻辑）、`.json`（配置）；两种组织方式不混淆页面职责。视图状态至少包含 `page`、`sessionId`、`topicId`/识别文本、`obstacleTag`、`hintLevel`（1/2/3）、`checkpointStatus`（待答/正确/需澄清）、`mistakeId`、`networkStatus` 和 `userScope`。敏感或身份字段只保留必要引用，不在眼镜界面或日志中暴露其他用户数据。
+
+### 8.6 语音意图、槽位与状态机
+
+意图先进入会话控制器，再结合当前状态与题库/接口结果执行；识别出的意图不能绕过检查点。槽位仅在需要时追问和确认，未识别时不写入错误题目状态。
+
+| 语音意图/示例 | 主要槽位 | 可接受状态 | 状态流转 |
+|---|---|---|---|
+| 开始辅导：“开始讲题” | `topicText`、可选章节 | 空闲/已结束 | 空闲 → 题目确认；确认匹配后 → 第一级方向提示 |
+| 我卡在：“我卡在边界条件” | `obstacleText`、可选 `topicId` | 题目确认/任一提示级/复习中 | 记录或更新卡点；定位到当前允许提示级，不升级 |
+| 给提示：“给我提示” | 无；由会话决定 `hintLevel` | 题目已确认/辅导中 | 当前级尚未通过检查点则重述/澄清当前级；当前级已通过才显示下一允许级 |
+| 检查点回答：“因为初态是本征态……” | `answerText`、可选 `checkpointId` | 等待检查点 | 判定正确 → 下一提示级；错误/不确定 → 留在本级并解释误区/重问 |
+| 再说一遍：“再说一遍” | 当前提示/步骤标识（隐式） | 任一可播报状态 | 重播当前内容；不改变 `hintLevel` 与检查点状态 |
+| 下一题：“下一题” | 可选主题/练习条件 | 当前会话已结束或明确确认切题 | 归档当前学习状态 → 新建题目确认；未确认时不覆盖当前题 |
+| 复习错题：“复习错题” | 可选 `mistakeId`/卡点标签 | 空闲/已结束/错题页 | 读取当前用户错题 → 复习确认 → 对应卡点检查点 |
+| 结束：“先到这里” | 可选结束原因 | 任一活动状态 | 保存必要进度 → 会话结束；关闭页面后 Worker 临时态可重置 |
+| 确认/否认/重试：“对”“不对”“我不确定” | `answerText`/确认结果 | 等待确认或检查点 | 只更新当前确认/检查结果；不把“不确定”当正确 |
+
+#### 对话状态机（三级提示检查点）
+
+1. **空闲 → 题目确认**：收集题目/主题，匹配已核对内容；题目或条件不明确则停留在确认态并追问。
+2. **题目确认 → L1 方向提示**：说明切入方向，不给关键推导或答案；随后进入 `CHECKPOINT_1`。
+3. **CHECKPOINT_1**：判定正确才进入 L2；错误/含糊则回到 L1 的解释/追问分支，状态保持 L1。
+4. **L2 关键步骤 → CHECKPOINT_2**：说明必要步骤和适用条件；检查答对才进入 L3；答错留在 L2 解释卡点。
+5. **L3 完整推理拆解 → CHECKPOINT_3/学生收尾**：呈现完整推理关系并要求学生完成最后一步；不直接报最终结果。答错时解释所处推理节点，不把标准答案作为纠错反馈。
+6. **完成/结束 → 归档**：记录经确认的卡点和检查结果；可进入错题复习或新题。所有中断、网络失败和重复播报均不得隐式提升等级。
+
+业务校验应使用显式允许转移（例如 `L1 + checkpoint1.correct → L2`）；禁止 `给提示`、`下一题`、Worker 重试或页面重建直接把等级设为 3。错题复习从关联卡点的检查问题启动，仍遵循同一阶梯和门槛。
+
+### 8.7 状态存储与用户隔离
+
+- **Worker 临时态**：保存正在进行的语音轮次、当前提示级、待处理请求和短期重试标记，仅供当前前台会话使用。页面入口仍打开时 `foreground` Worker 持续工作；最后一个入口关闭时临时状态按 AIUI 生命周期重置，不能把内存状态视为可靠持久化。
+- **本地持久状态**：在关闭入口前，将恢复当前会话所需的最小字段、未确认写入标记和当前用户作用域写入 AIUI 支持的存储能力；下次打开先恢复并提示用户确认。存储 API/加密与容量按当前 AIUI 官方能力确认，不直接假设浏览器 `localStorage` 或未验证的小程序 API。
+- **后端错题本**：使用 `services/api.js` 调用已完成 Node 服务的真实接口契约，读取/写入该用户可见的错题和练习状态。网络结果返回后更新本地副本和同步标记；失败时保留状态并明确提示，不静默丢写。
+- **隔离原则**：每个存储键、请求和记录都绑定 `userScope`。若现有后端提供已验证的用户身份，就按其身份和授权隔离；若现有服务没有账号/身份能力，则只使用本机安装级匿名作用域，仅本机可见，不宣称跨设备同步，也不把数据合并到其他用户。真实 API 是否支持服务端用户隔离需在第一阶段核对。
+- **数据最小化**：只存题目/卡点和复习所需状态；不额外收集无关个人信息。退出或清除数据的具体产品能力以平台和后端真实支持为准。
+
+### 8.8 后端接口对接（`wx.request`）
+
+Node 后端目前已完成 13 个接口并通过 26 项内部检查。AIUI 端通过适配层调用，不在页面组件中散落网络代码。以下是按学习流程整理的**用途映射**，不是声称后端已有这些同名路由或字段；集成时须逐项映射到既有 13 个接口的真实方法、路径、请求体、响应体、错误码和身份策略。若某用途没有对应接口，则明确降级或纳入实际补充开发，不伪造已有能力。
+
+| 接口用途（策划映射） | 调用时机 | AIUI 侧处理 |
+|---|---|---|
+| 题库/案例查询 | 确认题目或章节后 | 通过 `wx.request` 适配到真实查询接口；只将已核对命中内容进入辅导 |
+| 练习/检查点读取 | 创建练习或进入某级检查点 | 读取已配置题目与判定依据；若响应不完整则停止升级 |
+| 卡点/易错点查询 | 学生描述卡点或复习错题时 | 关联既有标签和解释；未知标签不强行映射 |
+| 检查结果提交/记录 | 检查点完成后 | 按真实契约记录必要结果；超时/失败不将待处理状态标为已同步 |
+| 错题本读取 | 打开错题页或恢复复习 | 仅请求当前 `userScope` 可见条目；空列表与请求失败分别呈现 |
+| 错题/卡点更新 | 新增错题或完成复习后 | 按实际接口写入；必要时保留本地待同步标记并安全重试 |
+| 内容/服务能力查询 | 需要确认服务可用或内容版本时 | 仅在现有 13 接口中确有对应契约时使用；不可用则采用明确的离线/暂停策略 |
+
+`wx.request` 使用 AIUI 提供的兼容 API；网络域名配置、超时、请求头、响应解析和错误处理按官方环境及现有 Node 服务部署配置落实。接口表中的逻辑分组不代表 13 个接口的具体名称或数量划分，路由清单在联调前补齐并逐条验收。
+
+### 8.9 Green 单色界面规范
+
+RokidGlasses 1/2 按 Green 单色显示约束设计。作品样式使用 `#40FF5E` 类主色 token 作为设计基准，同时以真机呈现的绿色通道亮度为准校准；不能依靠红色、蓝色或色相差异传递状态。用字重、亮度/透明度、轮廓、留白、位置和分组建立层次，避免大面积高亮造成刺眼或信息混淆。全局规则放在 `app.wxss`，页面差异放 `.ink` 局部样式。
+
+| 层级 | 计划样式起点（须 Studio/真机校准） | 内容 |
+|---|---|---|
+| 当前任务标题 | 约 28–32 px、较粗、主色高亮 | 题目简称、当前提示级或复习状态 |
+| 正文/提示 | 约 22–26 px、常规字重、清晰行距 | 一条方向/关键步骤、卡点解释、检查问题 |
+| 辅助信息 | 约 18–20 px、较低亮度/透明度或细轮廓 | 题目来源、步骤序号、同步状态；不承载关键指令 |
+| 操作提示 | 单屏少量、短动词、明确轮廓 | “回答检查点”“再说一遍”“结束”等当前可用操作 |
+
+以上字号是本作品的初始设计值，不是官方强制尺寸；需结合 AIUI Studio 预览、模拟眼镜按键及目标设备可读性验证。提示卡片一次聚焦一个概念，使用边框/分隔线和空间分组。公式优先分行呈现，保留变量定义与必要上下标；复杂表达分步骤播报/显示，避免横向溢出。任何状态同时用文字、图形/轮廓或布局区别，不以单一亮度差作为唯一提示。
+
+### 8.10 开发工具链与实现流程
+
+1. **创建工程**：按官方命令 `npm create @yodaos-pkg/aiui-agent` 建立工程，从生成的 `app.json`、页面与组件模板出发；不从浏览器网站或传统小程序框架套壳。
+2. **编码助手上下文**：计划安装官方 `aiui-dev` Skill：`npx skills add https://github.com/yodaos-project/AIUI --skill aiui-dev`。用它核对当前 AIUI 框架、组件、API 和显示规范；Skill 作为开发参考，不代替平台 schema 和设备验证。
+3. **页面迭代**：在 AIUI Studio 浏览器环境创建/编辑项目、预览页面并模拟眼镜按键；先验证 Home/Tutor/Mistakes 路径和状态转换，再联调语音与服务。
+4. **运行时约束**：使用 AIUI 支持的 JS、WXML 结构、WXSS 样式和 AIUI 组件/API；可以调用 AIUI 提供的 `wx` 兼容接口（如 `wx.request`），不假定浏览器 DOM、浏览器存储、Node 原生模块或通用小程序运行时能力可用。
+5. **后端联调**：对齐现有 13 个接口的真实契约，设置目标服务环境，覆盖成功、空结果、错误、超时和用户作用域隔离，不在客户端硬编码未经核实的路由。
+
+### 8.11 AIX 检查、预览和打包计划
+
+发布准备阶段使用官方 AIX CLI：
+
+```sh
+npm install -g @yodaos-pkg/aix-cli
+aix check
+aix preview
+aix pack
+```
+
+`aix check` 检查工程与包配置；`aix preview` 预览待发版本；`aix pack` 生成可分发 AIX 包。以上命令目前是计划步骤，不代表本工程已经执行或通过。打包前核对 `app.json` 的 Page/Widget/Agent Worker/权限声明、package 依赖、图标/资源和服务配置；包生成后记录版本、校验结果与文件。随后通过设备调试流程安装到目标眼镜，核实安装包与提交包一致。
+
+### 8.12 设备验证清单
+
+- 安装、启动、页面切换及关闭最后入口；确认 `foreground` Worker 生命周期与临时态重置符合设计。
+- 实际授予/拒绝麦克风权限，验证语音开始、连续意图、重复播报、识别不清时澄清和结束流程。
+- 验证方向提示、检查点正确升级、错误留级、关键步骤检查点、完整拆解及最终答案边界。
+- 打开错题本，验证记录按用户作用域展示、卡点可复现、复习结果可保存；断网重开后验证持久恢复和同步提示。
+- 检查公式换行、字号、亮度、行数、卡片位置、Widget `1x2` overlay 呈现和眼镜操作可达性；确认没有依赖彩色状态编码。
+- 测试服务成功、空内容、超时、错误响应、题库外和条件不足；确认不泄露其他用户记录、不把失败标记为答对。
+- 记录设备型号、包版本、步骤、结果和未解决问题；在实际完成前不标记“真机已通过”。
+
+### 8.13 提审与上架步骤
+
+1. 完成工程 schema 与权限检查，执行 `aix check` 并处理阻断项。
+2. 在 AIUI Studio 执行 `aix preview` 对应预览，模拟眼镜按键并复核完整辅导和错题复习流程。
+3. 执行 `aix pack` 生成待分发包，核对包版本、配置、资源和服务环境。
+4. 通过 AIUI 设备调试将包安装到眼镜，按 8.12 清单验证真实显示、语音输入、生命周期、网络及权限；保存实际测试记录。
+5. 整理作品说明、演示材料、隐私/权限说明和平台要求的其他资料，确保文字不把计划描述成已完成事实。
+6. 按赛事/平台正式流程提交审核；按审核反馈修正后重新走相应检查。平台审核通过并实际发布前，不声称已经上架。
+
+### 8.14 架构风险与降级
+
+| 风险点 | AIUI 层处理 | 产品降级 |
+|---|---|---|
+| AIUI schema/权限字段随工具版本变化 | 从当前脚手架生成声明；按官方 schema 与 `aix check` 修正，不复制未经核验的旧字段 | 权限不可用时不启用语音辅导，明确告知并等待用户授权/退出 |
+| Worker 关闭后内存状态丢失 | 入口关闭前写入平台支持的持久存储；恢复时读取并确认 | 无法恢复则说明会话中断，重新选择题目，不伪造连续进度 |
+| 网络中断 | 服务层区分超时、无内容与业务错误；可恢复数据带同步标记 | 仅继续已在本地且经核对的当前材料，否则暂停；不生成未核对讲解 |
+| 识别错误或串题 | 题目/卡点先复述确认；槽位不完整则追问 | 保持原状态，可重复识别/播报，不改变提示级别 |
+| 题库外或服务返回未核对内容 | 仅允许已核对的内容进入教学状态 | 诚实说明没把握，拒绝猜测性答案 |
+| Green 单色显示压缩信息层次 | 通过字号、字重、透明度、轮廓和留白组织；Studio 后上真机复验 | 将长推导切段，保持语音优先与每屏操作数量适当 |
+
+以上架构将审核所需的 AIUI 工程结构、行为边界、状态机、组件职责、存储、接口、Green 显示、工具链、设备验证和平台提审路径具体化。实施状态仍以实际代码、工具结果和设备记录为准。
+
+--- server response logic ---
+  }
+}
+
+async function handleRequest(request, response) {
+  try {
+    const url = new URL(request.url, 'http://127.0.0.1');
+    const pathname = url.pathname;
+    const method = request.method;
+
+    if (method === 'GET' && pathname === '/health') {
+      sendSuccess(response, {
+        status: 'ok',
+        cases: cases.length,
+        practice: practice.length,
+        pitfalls: pitfalls.length,
+        version: VERSION,
+      });
+      return;
+    }
+
+    if (method === 'GET' && pathname === '/api/search') {
+      const query = url.searchParams.get('q');
+      if (query === null || query.trim() === '') {
+        fail(400, 'missing_query', '请提供查询内容 q。');
+      }
+
+      const searchText = query.trim();
+      let bestCase = null;
+      let bestScore = 0;
+      for (const item of cases) {
+        let score = 0;
+        for (const keyword of item.keywords) {
+          if (searchText.includes(keyword)) {
+            score += keyword.length >= 3 ? 2 : 1;
+          }
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestCase = item;
+        }
+      }
+
+      if (!bestCase || bestScore < 2) {
+        sendSuccess(response, {
+          found: false,
+          query,
+          match: null,
+          keyPoint: null,
+          message: '题库里没有这道题，无法讲解，答案不能现编。',
+        });
+        return;
+      }
+
+      const keyPoint = bestCase.source.split(/[。；！？]/, 1)[0].trim();
+      sendSuccess(response, {
+        found: true,
+        query,
+        match: bestCase,
+        keyPoint,
+        message: '已找到匹配案例。',
+      });
+      return;
+    }
+
+    if (method === 'GET' && pathname === '/api/cases') {
+      sendSuccess(response, cases.map((item) => ({
+        id: item.id,
+        title: item.title,
+        topic: item.topic,
+        subject: item.subject,
+        chapter: item.chapter,
+        type: item.type,
+        keywords: item.keywords,
+      })));
+      return;
+    }
+
+    const stepsMatch = pathname.match(/^\/api\/cases\/([^/]+)\/steps$/);
+    if (method === 'GET' && stepsMatch) {
+      const item = caseById(pathParameter(stepsMatch[1]));
+      sendSuccess(response, {
+        caseId: item.id,
+        title: item.title,
+        steps: [
+          { n: 1, title: '书上原解', text: item.source },
+          { n: 2, title: '订正', text: item.correction },
+          { n: 3, title: '应考', text: item.exam },
+          { n: 4, title: '易错点', text: item.pitfall },
+        ],
+      });
+      return;
+    }
+
+    const caseMatch = pathname.match(/^\/api\/cases\/([^/]+)$/);
+    if (method === 'GET' && caseMatch) {
+      sendSuccess(response, caseById(pathParameter(caseMatch[1])));
+      return;
+    }
+
+    if (method === 'GET' && pathname === '/api/practice') {
+      const caseId = url.searchParams.get('caseId');
+      if (caseId === null || caseId === '') {
+        fail(400, 'missing_case_id', '请提供案例编号 caseId。');
+      }
+      caseById(caseId);
+      const questions = practice
+        .filter((item) => item.pitfallId === caseId)
+        .map(publicQuestion);
+      sendSuccess(response, questions.length > 0
+        ? { found: true, caseId, questions }
+        : {
+          found: false,
+          caseId,
+          questions: [],
+          message: '该案例暂无变式练习题，不现编。',
+        });
+      return;
+    }
+
+    const answerMatch = pathname.match(/^\/api\/practice\/([^/]+)\/answer$/);
+    if (method === 'POST' && answerMatch) {
+      const question = questionById(pathParameter(answerMatch[1]));
+      const body = await readJsonBody(request);
+      if (!Object.prototype.hasOwnProperty.call(body, 'answer')) {
+        fail(400, 'missing_answer', '请求体缺少 answer。');
+      }
+
+      const result = question.type === '单选' || question.type === '多选'
+        ? gradeExact(question, body.answer)
+        : gradeOpenAnswer(question, body.answer);
+      if (!result.correct) {
+        recordWrongAnswer(question.id);
+      }
+      sendSuccess(response, result);
+      return;
+    }
+
+    const questionMatch = pathname.match(/^\/api\/practice\/([^/]+)$/);
+    if (method === 'GET' && questionMatch) {
+      const question = questionById(pathParameter(questionMatch[1]));
+      sendSuccess(response, {
+        stem: question.stem,
+        options: question.options,
+        type: question.type,
+        subject: question.subject,
+        chapter: question.chapter,
+      });
+      return;
+    }
+
+    if (method === 'GET' && pathname === '/api/pitfalls') {
+      const subject = url.searchParams.get('subject');
+      const result = subject === null ? pitfalls : pitfalls.filter((item) => item.subject === subject);
+      sendSuccess(response, result.map((item) => ({
+        id: item.id,
+        subject: item.subject,
+        chapter: item.chapter,
+        title: item.title,
+        cause: item.cause,
+        correct: item.correct,
+        examTip: item.examTip,
+        originCaseId: item.originCaseId,
+      })));
+      return;
+    }
+
+    if (method === 'POST' && pathname === '/api/wrong') {
+      const body = await readJsonBody(request);
+      const question = practice.find((item) => item.id === body.questionId);
+      if (!question) {
+        fail(404, 'question_not_found', '题库里没有这道练习题。');
+      }
+      const failureReason = Object.prototype.hasOwnProperty.call(body, 'failureReason')
+        ? body.failureReason
+        : '审题错误';
+      if (!FAILURE_REASONS.includes(failureReason)) {
+        fail(400, 'invalid_failure_reason', 'failureReason 必须是允许的错因之一。');
+      }
+
+      sendSuccess(response, recordWrongAnswer(question.id));
+      return;
+    }
+
+    if (method === 'GET' && pathname === '/api/wrong') {
+      sendSuccess(response, sortedWrongEntries(wrongEntries));
+      return;
+    }
+
+    const masteredMatch = pathname.match(/^\/api\/wrong\/([^/]+)\/mastered$/);
+    if (method === 'POST' && masteredMatch) {
+      const questionId = pathParameter(masteredMatch[1]);
+      if (!wrongEntries.some((entry) => entry.questionId === questionId)) {
+        fail(404, 'wrong_entry_not_found', '错题本里没有这道题。');
+      }
+      const masteredAt = new Date().toISOString();
+      const nextEntries = wrongEntries.map((entry) => entry.questionId === questionId
+        ? { ...entry, mastered: true, masteredAt }
+        : entry);
+      persistWrongEntries(nextEntries);
+      sendSuccess(response, nextEntries.find((entry) => entry.questionId === questionId));
+      return;
+    }
+
+    if (method === 'GET' && pathname === '/api/review') {
+      const unmasteredWrong = sortedWrongEntries(wrongEntries.filter((entry) => !entry.mastered));
+      const review = unmasteredWrong.slice(0, 3).map((entry) => {
+        const question = practice.find((item) => item.id === entry.questionId);
+        const pitfall = question && pitfalls.find((item) => item.id === question.pitfallId);
+        return {
+          ...entry,
+          stem: question ? question.stem : null,
+          pitfall: pitfall ? { title: pitfall.title, cause: pitfall.cause } : null,
+        };
+      });
+      const unmasteredPitfalls = pitfalls.filter((item) => !item.mastered).length;
+      sendSuccess(response, {
+        dueCount: review.length,
+        review,
+        unmasteredPitfalls,
+      });
+      return;
+    }
+
+    fail(404, 'not_found', '接口不存在。');
+  } catch (error) {
+    if (error instanceof ApiError) {
+      sendJson(response, error.status, {
+        ok: false,
+        error: { code: error.code, message: error.message },
+      });
+      return;
+    }
+    sendJson(response, 500, {
+      ok: false,
+      error: { code: 'internal_error', message: '服务内部错误。' },
+    });
+
+--- available node ---
+v24.22.1
+
+**Extracting architecture details**
+exec
+/bin/bash -lc "sed -n '185,367p' ../revision/proposal-v2.md" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 0ms:
+### 8.3 `app.json` 声明示例
+
+下例表达本作品所需声明：三个 Page、一个复习 Widget、一个前台 Agent Worker、窗口配置和麦克风权限。示例用于说明结构；Widget/Worker 的具体对象形状、窗口字段及麦克风权限标识符，在脚手架生成工程后按当期 AIUI schema 调整并用工具检查，不将此片段冒充已验证的可发布配置。
+
+```json
+{
+  "pages": [
+    "pages/home/index",
+    "pages/tutor/index",
+    "pages/mistakes/index"
+  ],
+  "widgets": [
+    {
+      "path": "widgets/review-card/index",
+      "family": "1x2",
+      "placement": "overlay"
+    }
+  ],
+  "agentWorkers": [
+    {
+      "path": "workers/session-sync.js",
+      "lifecycle": "foreground"
+    }
+  ],
+  "window": {},
+  "permissions": ["microphone"]
+}
+```
+
+AIUI Widget 的 `family` 按官方支持的 `1x1`/`1x2` 规格选择，`placement` 按 `persistent`/`overlay` 选择；本作品将复习卡片设计为可按需显示的 `1x2` overlay，最终以眼镜布局预览确认。Worker 选择 `foreground`，使其在页面入口打开期间持续处理会话；短时独立任务才采用 `instant`。不要假定 `lifecycle`、权限 token 或数组结构就是所有 SDK 版本的最终字段名，必须以当前脚手架与官方 schema 为准。
+
+### 8.4 Page、Widget、Worker 分工
+
+| 组件 | AIUI 工程位置 | 本作品职责 | 生命周期/边界 |
+|---|---|---|---|
+| Home Page | `pages/home/index.ink` | 开始辅导、继续会话、进入错题本；提供简短语音操作提示 | 页面 UI 与入口状态；不承担长期后台同步 |
+| Tutor Page | `pages/tutor/index.ink` | 展示题目确认、卡点、当前提示、检查点和反馈 | 只渲染状态机允许的内容；不能直接越级请求答案 |
+| Mistakes Page | `pages/mistakes/index.ink` | 浏览、选择、开始复习当前用户的错题/卡点 | 通过服务层获取已授权作用域数据 |
+| Review Card Widget | `widgets/review-card/index.ink` | 以 `1x2` overlay 展示一条卡点和复习入口 | 轻量、单任务；Widget 路径/family/placement 在 app.json 声明 |
+| Session Worker | `workers/session-sync.js` | 前台会话消息协调、持久化触发、后端请求队列与失败恢复 | 无界面；`foreground` 在页面打开期间持续，最后入口关闭后内存临时态重置 |
+| App 生命周期 | `app.js` | 初始化应用级配置、恢复入口所需的持久状态 | 仅处理应用级生命周期；不把 Worker 内存当跨次存储 |
+
+Worker 的 `foreground` 模式适合正在辅导或浏览错题的连续交互；如果未来有与页面生命周期无关的一次性轻任务，可单独评估 `instant`。AIUI 的 Worker 是无界面后台执行单元，不用它渲染 Widget 或 Page。
+
+### 8.5 `.ink` 页面与状态
+
+每个 Page/Widget 可用 AIUI `.ink` 单文件组织配置、逻辑、结构与样式：`<script def>` 放页面/组件定义配置，`<script setup>` 放交互逻辑，页面结构区放可见内容，`<style>` 放局部样式。下面是结构示意，具体标签、组件和脚本写法以 AIUI 脚手架和官方组件 API 为准：
+
+```html
+<script def>
+// 页面定义与配置：页面身份、生命周期相关配置等
+</script>
+
+<script setup>
+// 读取当前辅导状态；提交用户语音意图；按状态机结果更新视图
+</script>
+
+<page>
+  <!-- 当前题目 / 当前提示层级 / 检查点 / 简短反馈 -->
+</page>
+
+<style>
+/* 当前页面布局；全局共用规则放 app.wxss */
+</style>
+```
+
+页面也可按工程需要拆为 `.wxml`（结构）、`.wxss`（样式）、`.js`（逻辑）、`.json`（配置）；两种组织方式不混淆页面职责。视图状态至少包含 `page`、`sessionId`、`topicId`/识别文本、`obstacleTag`、`hintLevel`（1/2/3）、`checkpointStatus`（待答/正确/需澄清）、`mistakeId`、`networkStatus` 和 `userScope`。敏感或身份字段只保留必要引用，不在眼镜界面或日志中暴露其他用户数据。
+
+### 8.6 语音意图、槽位与状态机
+
+意图先进入会话控制器，再结合当前状态与题库/接口结果执行；识别出的意图不能绕过检查点。槽位仅在需要时追问和确认，未识别时不写入错误题目状态。
+
+| 语音意图/示例 | 主要槽位 | 可接受状态 | 状态流转 |
+|---|---|---|---|
+| 开始辅导：“开始讲题” | `topicText`、可选章节 | 空闲/已结束 | 空闲 → 题目确认；确认匹配后 → 第一级方向提示 |
+| 我卡在：“我卡在边界条件” | `obstacleText`、可选 `topicId` | 题目确认/任一提示级/复习中 | 记录或更新卡点；定位到当前允许提示级，不升级 |
+| 给提示：“给我提示” | 无；由会话决定 `hintLevel` | 题目已确认/辅导中 | 当前级尚未通过检查点则重述/澄清当前级；当前级已通过才显示下一允许级 |
+| 检查点回答：“因为初态是本征态……” | `answerText`、可选 `checkpointId` | 等待检查点 | 判定正确 → 下一提示级；错误/不确定 → 留在本级并解释误区/重问 |
+| 再说一遍：“再说一遍” | 当前提示/步骤标识（隐式） | 任一可播报状态 | 重播当前内容；不改变 `hintLevel` 与检查点状态 |
+| 下一题：“下一题” | 可选主题/练习条件 | 当前会话已结束或明确确认切题 | 归档当前学习状态 → 新建题目确认；未确认时不覆盖当前题 |
+| 复习错题：“复习错题” | 可选 `mistakeId`/卡点标签 | 空闲/已结束/错题页 | 读取当前用户错题 → 复习确认 → 对应卡点检查点 |
+| 结束：“先到这里” | 可选结束原因 | 任一活动状态 | 保存必要进度 → 会话结束；关闭页面后 Worker 临时态可重置 |
+| 确认/否认/重试：“对”“不对”“我不确定” | `answerText`/确认结果 | 等待确认或检查点 | 只更新当前确认/检查结果；不把“不确定”当正确 |
+
+#### 对话状态机（三级提示检查点）
+
+1. **空闲 → 题目确认**：收集题目/主题，匹配已核对内容；题目或条件不明确则停留在确认态并追问。
+2. **题目确认 → L1 方向提示**：说明切入方向，不给关键推导或答案；随后进入 `CHECKPOINT_1`。
+3. **CHECKPOINT_1**：判定正确才进入 L2；错误/含糊则回到 L1 的解释/追问分支，状态保持 L1。
+4. **L2 关键步骤 → CHECKPOINT_2**：说明必要步骤和适用条件；检查答对才进入 L3；答错留在 L2 解释卡点。
+5. **L3 完整推理拆解 → CHECKPOINT_3/学生收尾**：呈现完整推理关系并要求学生完成最后一步；不直接报最终结果。答错时解释所处推理节点，不把标准答案作为纠错反馈。
+6. **完成/结束 → 归档**：记录经确认的卡点和检查结果；可进入错题复习或新题。所有中断、网络失败和重复播报均不得隐式提升等级。
+
+业务校验应使用显式允许转移（例如 `L1 + checkpoint1.correct → L2`）；禁止 `给提示`、`下一题`、Worker 重试或页面重建直接把等级设为 3。错题复习从关联卡点的检查问题启动，仍遵循同一阶梯和门槛。
+
+### 8.7 状态存储与用户隔离
+
+- **Worker 临时态**：保存正在进行的语音轮次、当前提示级、待处理请求和短期重试标记，仅供当前前台会话使用。页面入口仍打开时 `foreground` Worker 持续工作；最后一个入口关闭时临时状态按 AIUI 生命周期重置，不能把内存状态视为可靠持久化。
+- **本地持久状态**：在关闭入口前，将恢复当前会话所需的最小字段、未确认写入标记和当前用户作用域写入 AIUI 支持的存储能力；下次打开先恢复并提示用户确认。存储 API/加密与容量按当前 AIUI 官方能力确认，不直接假设浏览器 `localStorage` 或未验证的小程序 API。
+- **后端错题本**：使用 `services/api.js` 调用已完成 Node 服务的真实接口契约，读取/写入该用户可见的错题和练习状态。网络结果返回后更新本地副本和同步标记；失败时保留状态并明确提示，不静默丢写。
+- **隔离原则**：每个存储键、请求和记录都绑定 `userScope`。若现有后端提供已验证的用户身份，就按其身份和授权隔离；若现有服务没有账号/身份能力，则只使用本机安装级匿名作用域，仅本机可见，不宣称跨设备同步，也不把数据合并到其他用户。真实 API 是否支持服务端用户隔离需在第一阶段核对。
+- **数据最小化**：只存题目/卡点和复习所需状态；不额外收集无关个人信息。退出或清除数据的具体产品能力以平台和后端真实支持为准。
+
+### 8.8 后端接口对接（`wx.request`）
+
+Node 后端目前已完成 13 个接口并通过 26 项内部检查。AIUI 端通过适配层调用，不在页面组件中散落网络代码。以下是按学习流程整理的**用途映射**，不是声称后端已有这些同名路由或字段；集成时须逐项映射到既有 13 个接口的真实方法、路径、请求体、响应体、错误码和身份策略。若某用途没有对应接口，则明确降级或纳入实际补充开发，不伪造已有能力。
+
+| 接口用途（策划映射） | 调用时机 | AIUI 侧处理 |
+|---|---|---|
+| 题库/案例查询 | 确认题目或章节后 | 通过 `wx.request` 适配到真实查询接口；只将已核对命中内容进入辅导 |
+| 练习/检查点读取 | 创建练习或进入某级检查点 | 读取已配置题目与判定依据；若响应不完整则停止升级 |
+| 卡点/易错点查询 | 学生描述卡点或复习错题时 | 关联既有标签和解释；未知标签不强行映射 |
+| 检查结果提交/记录 | 检查点完成后 | 按真实契约记录必要结果；超时/失败不将待处理状态标为已同步 |
+| 错题本读取 | 打开错题页或恢复复习 | 仅请求当前 `userScope` 可见条目；空列表与请求失败分别呈现 |
+| 错题/卡点更新 | 新增错题或完成复习后 | 按实际接口写入；必要时保留本地待同步标记并安全重试 |
+| 内容/服务能力查询 | 需要确认服务可用或内容版本时 | 仅在现有 13 接口中确有对应契约时使用；不可用则采用明确的离线/暂停策略 |
+
+`wx.request` 使用 AIUI 提供的兼容 API；网络域名配置、超时、请求头、响应解析和错误处理按官方环境及现有 Node 服务部署配置落实。接口表中的逻辑分组不代表 13 个接口的具体名称或数量划分，路由清单在联调前补齐并逐条验收。
+
+### 8.9 Green 单色界面规范
+
+RokidGlasses 1/2 按 Green 单色显示约束设计。作品样式使用 `#40FF5E` 类主色 token 作为设计基准，同时以真机呈现的绿色通道亮度为准校准；不能依靠红色、蓝色或色相差异传递状态。用字重、亮度/透明度、轮廓、留白、位置和分组建立层次，避免大面积高亮造成刺眼或信息混淆。全局规则放在 `app.wxss`，页面差异放 `.ink` 局部样式。
+
+| 层级 | 计划样式起点（须 Studio/真机校准） | 内容 |
+|---|---|---|
+| 当前任务标题 | 约 28–32 px、较粗、主色高亮 | 题目简称、当前提示级或复习状态 |
+| 正文/提示 | 约 22–26 px、常规字重、清晰行距 | 一条方向/关键步骤、卡点解释、检查问题 |
+| 辅助信息 | 约 18–20 px、较低亮度/透明度或细轮廓 | 题目来源、步骤序号、同步状态；不承载关键指令 |
+| 操作提示 | 单屏少量、短动词、明确轮廓 | “回答检查点”“再说一遍”“结束”等当前可用操作 |
+
+以上字号是本作品的初始设计值，不是官方强制尺寸；需结合 AIUI Studio 预览、模拟眼镜按键及目标设备可读性验证。提示卡片一次聚焦一个概念，使用边框/分隔线和空间分组。公式优先分行呈现，保留变量定义与必要上下标；复杂表达分步骤播报/显示，避免横向溢出。任何状态同时用文字、图形/轮廓或布局区别，不以单一亮度差作为唯一提示。
+
+### 8.10 开发工具链与实现流程
+
+1. **创建工程**：按官方命令 `npm create @yodaos-pkg/aiui-agent` 建立工程，从生成的 `app.json`、页面与组件模板出发；不从浏览器网站或传统小程序框架套壳。
+2. **编码助手上下文**：计划安装官方 `aiui-dev` Skill：`npx skills add https://github.com/yodaos-project/AIUI --skill aiui-dev`。用它核对当前 AIUI 框架、组件、API 和显示规范；Skill 作为开发参考，不代替平台 schema 和设备验证。
+3. **页面迭代**：在 AIUI Studio 浏览器环境创建/编辑项目、预览页面并模拟眼镜按键；先验证 Home/Tutor/Mistakes 路径和状态转换，再联调语音与服务。
+4. **运行时约束**：使用 AIUI 支持的 JS、WXML 结构、WXSS 样式和 AIUI 组件/API；可以调用 AIUI 提供的 `wx` 兼容接口（如 `wx.request`），不假定浏览器 DOM、浏览器存储、Node 原生模块或通用小程序运行时能力可用。
+5. **后端联调**：对齐现有 13 个接口的真实契约，设置目标服务环境，覆盖成功、空结果、错误、超时和用户作用域隔离，不在客户端硬编码未经核实的路由。
+
+### 8.11 AIX 检查、预览和打包计划
+
+发布准备阶段使用官方 AIX CLI：
+
+```sh
+npm install -g @yodaos-pkg/aix-cli
+aix check
+aix preview
+aix pack
+```
+
+`aix check` 检查工程与包配置；`aix preview` 预览待发版本；`aix pack` 生成可分发 AIX 包。以上命令目前是计划步骤，不代表本工程已经执行或通过。打包前核对 `app.json` 的 Page/Widget/Agent Worker/权限声明、package 依赖、图标/资源和服务配置；包生成后记录版本、校验结果与文件。随后通过设备调试流程安装到目标眼镜，核实安装包与提交包一致。
+
+### 8.12 设备验证清单
+
+- 安装、启动、页面切换及关闭最后入口；确认 `foreground` Worker 生命周期与临时态重置符合设计。
+- 实际授予/拒绝麦克风权限，验证语音开始、连续意图、重复播报、识别不清时澄清和结束流程。
+- 验证方向提示、检查点正确升级、错误留级、关键步骤检查点、完整拆解及最终答案边界。
+- 打开错题本，验证记录按用户作用域展示、卡点可复现、复习结果可保存；断网重开后验证持久恢复和同步提示。
+- 检查公式换行、字号、亮度、行数、卡片位置、Widget `1x2` overlay 呈现和眼镜操作可达性；确认没有依赖彩色状态编码。
+- 测试服务成功、空内容、超时、错误响应、题库外和条件不足；确认不泄露其他用户记录、不把失败标记为答对。
+- 记录设备型号、包版本、步骤、结果和未解决问题；在实际完成前不标记“真机已通过”。
+
+### 8.13 提审与上架步骤
+
+1. 完成工程 schema 与权限检查，执行 `aix check` 并处理阻断项。
+2. 在 AIUI Studio 执行 `aix preview` 对应预览，模拟眼镜按键并复核完整辅导和错题复习流程。
+3. 执行 `aix pack` 生成待分发包，核对包版本、配置、资源和服务环境。
+4. 通过 AIUI 设备调试将包安装到眼镜，按 8.12 清单验证真实显示、语音输入、生命周期、网络及权限；保存实际测试记录。
+5. 整理作品说明、演示材料、隐私/权限说明和平台要求的其他资料，确保文字不把计划描述成已完成事实。
+6. 按赛事/平台正式流程提交审核；按审核反馈修正后重新走相应检查。平台审核通过并实际发布前，不声称已经上架。
+
+### 8.14 架构风险与降级
+
+| 风险点 | AIUI 层处理 | 产品降级 |
+|---|---|---|
+| AIUI schema/权限字段随工具版本变化 | 从当前脚手架生成声明；按官方 schema 与 `aix check` 修正，不复制未经核验的旧字段 | 权限不可用时不启用语音辅导，明确告知并等待用户授权/退出 |
+| Worker 关闭后内存状态丢失 | 入口关闭前写入平台支持的持久存储；恢复时读取并确认 | 无法恢复则说明会话中断，重新选择题目，不伪造连续进度 |
+| 网络中断 | 服务层区分超时、无内容与业务错误；可恢复数据带同步标记 | 仅继续已在本地且经核对的当前材料，否则暂停；不生成未核对讲解 |
+| 识别错误或串题 | 题目/卡点先复述确认；槽位不完整则追问 | 保持原状态，可重复识别/播报，不改变提示级别 |
+| 题库外或服务返回未核对内容 | 仅允许已核对的内容进入教学状态 | 诚实说明没把握，拒绝猜测性答案 |
+| Green 单色显示压缩信息层次 | 通过字号、字重、透明度、轮廓和留白组织；Studio 后上真机复验 | 将长推导切段，保持语音优先与每屏操作数量适当 |
+
+
+**Designing tutor-flow states**
+**Defining tutor-flow transitions**
+**Updating tutor-flow states**
+**Designing offline sample fallback**
+exec
+/bin/bash -lc "sed -n '1,220p' ../../competitions-2027/rokid/backend/data/cases.json; printf '\\n--- practice sample ---\\n'; sed -n '1,140p' ../../competitions-2027/rokid/backend/data/practice.json; printf '\\n--- practice grading implementation ---\\n'; sed -n '1,225p' ../../competitions-2027/rokid/backend/server.js" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 0ms:
+[
+  {
+    "id": "pol-contradiction",
+    "title": "矛盾的普遍性与特殊性",
+    "topic": "政治 · 唯物辩证法",
+    "subject": "政治",
+    "chapter": "马原",
+    "type": "材料",
+    "pitfall": "只分别解释普遍性和特殊性，却漏写普遍性寓于特殊性之中的关系。",
+    "keywords": [
+      "矛盾",
+      "普遍性",
+      "特殊性",
+      "共性",
+      "个性",
+      "对立统一"
+    ],
+    "source": "矛盾的普遍性指矛盾存在于一切事物中、贯穿于事物发展过程的始终；特殊性指不同事物的矛盾各有特点，同一事物在不同发展阶段的矛盾各有特点。普遍性寓于特殊性之中，并通过特殊性表现出来；特殊性也离不开普遍性。",
+    "correction": "演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。",
+    "exam": "辨析题先分别写清两个概念的定义，再写二者的辩证关系，最后落到方法论：具体问题具体分析。不要只背定义不写联系。"
+  },
+  {
+    "id": "pol-practice",
+    "title": "实践是检验真理的唯一标准",
+    "topic": "政治 · 认识论",
+    "subject": "政治",
+    "chapter": "马原",
+    "type": "材料",
+    "pitfall": "只写实践的直接现实性，遗漏真理的本性这一论证角度。",
+    "keywords": [
+      "实践",
+      "真理",
+      "检验标准",
+      "认识",
+      "检验真理"
+    ],
+    "source": "实践之所以是检验真理的唯一标准，是由真理的本性和实践的特点决定的。真理是主观与客观相符合的认识，检验真理需要把主观认识与客观实际联系起来；实践具有直接现实性，能把思想转化为现实，从而检验认识是否与客观实际相符合。",
+    "correction": "演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。",
+    "exam": "答题抓住“为什么只有实践”两点：真理的本性与实践的特点；再补一句：实践标准是确定性与不确定性的统一。"
+  },
+  {
+    "id": "pol-commodity",
+    "title": "商品的二因素",
+    "topic": "政治 · 政治经济学",
+    "subject": "政治",
+    "chapter": "马原",
+    "type": "多选",
+    "pitfall": "把使用价值与价值分别对应的具体劳动、抽象劳动混淆。",
+    "keywords": [
+      "商品",
+      "使用价值",
+      "价值",
+      "抽象劳动",
+      "具体劳动",
+      "二因素"
+    ],
+    "source": "商品是用来交换的劳动产品，具有使用价值和价值两个因素。使用价值是商品能满足人们某种需要的属性，由具体劳动创造；价值是凝结在商品中的无差别的一般人类劳动，由抽象劳动创造，体现商品生产者之间的社会关系。",
+    "correction": "演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。",
+    "exam": "二因素题先写定义与对应的劳动，再写二者的对立统一关系：使用价值是价值的物质承担者，价值是商品的社会属性。"
+  },
+  {
+    "id": "phy-newton",
+    "title": "牛顿第二定律",
+    "topic": "普通物理 · 力学",
+    "subject": "普通物理",
+    "chapter": "力学",
+    "type": "计算",
+    "pitfall": "将单个力代入 F = ma，而不是先求合外力。",
+    "keywords": [
+      "牛顿",
+      "第二定律",
+      "加速度",
+      "合外力",
+      "F=ma",
+      "惯性"
+    ],
+    "source": "物体加速度的大小跟它受到的作用力成正比，跟它的质量成反比，加速度的方向跟作用力的方向相同。数学表达式 F = ma。",
+    "correction": "演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。",
+    "exam": "受力分析先画图、定正方向，再列分量方程；注意 F 指合外力，m 是惯性质量。"
+  },
+  {
+    "id": "phy-energy",
+    "title": "机械能守恒",
+    "topic": "普通物理 · 力学",
+    "subject": "普通物理",
+    "chapter": "力学",
+    "type": "计算",
+    "pitfall": "未先确认系统中非保守力做功情况就直接套用机械能守恒。",
+    "keywords": [
+      "机械能",
+      "动能",
+      "势能",
+      "守恒",
+      "重力",
+      "弹力",
+      "能量守恒"
+    ],
+    "source": "在只有重力或弹力做功的物体系统内，动能与势能可以相互转化，而总的机械能保持不变。表达式 E_k + E_p = 常量。",
+    "correction": "演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。",
+    "exam": "先判断守恒条件（只有重力或弹力做功），再选零势能面，列初末状态方程。"
+  },
+  {
+    "id": "phy-ideal-gas",
+    "title": "理想气体状态方程",
+    "topic": "普通物理 · 热学",
+    "subject": "普通物理",
+    "chapter": "热学",
+    "type": "计算",
+    "pitfall": "把摄氏温度直接代入状态方程中的热力学温度。",
+    "keywords": [
+      "理想气体",
+      "状态方程",
+      "压强",
+      "温度",
+      "pV",
+      "摩尔气体"
+    ],
+    "source": "一定质量的理想气体，压强 p、体积 V 与热力学温度 T 满足 pV = nRT，其中 n 为物质的量，R 为摩尔气体常量。",
+    "correction": "演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。",
+    "exam": "先统一单位（T 用开尔文），再判断过程（等温、等压、等容）选用对应形式。"
+  },
+  {
+    "id": "phy-photoelectric",
+    "title": "光电效应",
+    "topic": "普通物理 · 近代物理",
+    "subject": "普通物理",
+    "chapter": "近代物理",
+    "type": "单选",
+    "keywords": [
+      "光电效应",
+      "光子",
+      "逸出功",
+      "截止频率",
+      "最大初动能"
+    ],
+    "source": "光照射到金属表面时，金属中的电子吸收光子能量而逸出，称为光电效应。爱因斯坦光电效应方程为 hν = W₀ + E_kmax，其中 hν 为入射光子能量，W₀ 为金属的逸出功，E_kmax 为光电子的最大初动能；只有入射光频率大于截止频率时才发生光电效应。",
+    "correction": "演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。",
+    "exam": "先判断入射光频率是否大于截止频率，再用光电效应方程列式；注意光强只影响单位时间逸出的光电子数目，不影响最大初动能。",
+    "pitfall": "光强只影响光电子数目，不影响最大初动能。"
+  },
+  {
+    "id": "qm-normalization",
+    "title": "波函数归一化",
+    "topic": "量子力学 · 波函数",
+    "subject": "量子力学",
+    "chapter": "波函数",
+    "type": "计算",
+    "pitfall": "归一化积分漏掉积分区域或坐标系对应的体积元。",
+    "keywords": [
+      "波函数",
+      "归一化",
+      "概率",
+      "概率密度",
+      "归一化条件"
+    ],
+    "source": "波函数 ψ 的统计诠释：|ψ|² 是粒子在空间某点出现的概率密度；粒子必定在空间某处出现，故全空间积分 ∫|ψ|²dτ = 1，此即归一化条件。",
+    "correction": "演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。",
+    "exam": "归一化先写条件式再算积分；注意积分遍及全空间，球坐标注意体积元 r²sinθ dr dθ dφ。"
+  },
+  {
+    "id": "qm-uncertainty",
+    "title": "不确定关系",
+    "topic": "量子力学 · 基本原理",
+    "subject": "量子力学",
+    "chapter": "波函数",
+    "type": "计算",
+    "pitfall": "把不确定关系误解为仪器精度造成的测量误差。",
+    "keywords": [
+      "不确定",
+      "测不准",
+      "海森堡",
+      "Δx",
+      "Δp",
+      "约化普朗克"
+    ],
+    "source": "微观粒子的位置与动量不能同时被精确测定，Δx·Δp ≥ ℏ/2；能量与时间之间也有类似关系 ΔE·Δt ≥ ℏ/2。ℏ 为约化普朗克常量。",
+    "correction": "演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。",
+    "exam": "估算题用不等式取下限；注意这是量子力学基本原理，不是测量仪器误差。"
+  },
+  {
+    "id": "qm-schrodinger",
+    "title": "定态薛定谔方程",
+    "topic": "量子力学 · 薛定谔方程",
+    "subject": "量子力学",
+    "chapter": "薛定谔方程",
+    "type": "计算",
+    "pitfall": "未写清哈密顿量和边界条件就直接判断能量本征值。",
+    "keywords": [
+      "薛定谔",
+      "定态",
+      "哈密顿",
+      "本征",
+      "能量本征",
+      "波函数"
+    ],
+    "source": "定态指概率密度不随时间变化的状态，其波函数可写为 ψ(r,t) = φ(r)e^(-iEt/ℏ)；空间部分满足定态薛定谔方程 Hφ = Eφ，其中 H 为哈密顿算符，E 为能量本征值。",
+    "correction": "演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。",
+    "exam": "解题先写出哈密顿量，再解本征方程并施加边界条件；注意定态要求势能不显含时间。"
+  },
+  {
+    "id": "math-derivative",
+    "title": "导数的定义",
+    "topic": "高等数学 · 导数",
+    "subject": "高等数学",
+    "chapter": "导数",
+    "type": "计算",
+    "pitfall": "用导数定义时把增量 Δx 与自变量 x0 混为一谈。",
+    "keywords": [
+      "导数",
+      "极限",
+      "切线",
+      "变化率",
+      "可导",
+      "连续"
+    ],
+    "source": "函数 y = f(x) 在 x0 处可导，指极限 lim[Δx→0] [f(x0+Δx) − f(x0)]/Δx 存在；该极限值即 f'(x0)，几何意义为曲线在该点的切线斜率。",
+    "correction": "演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。",
+    "exam": "定义题先写极限式再代入化简；注意可导必连续、连续未必可导，左右导数都要验。"
+  },
+  {
+
+--- practice sample ---
+[
+  {
+    "id": "practice-pol-contradiction",
+    "subject": "政治",
+    "chapter": "马原",
+    "type": "材料",
+    "stem": "演示练习题，非真题。\n【材料题】请结合矛盾普遍性与特殊性的含义，说明二者的关系，并写出相应的方法论。",
+    "options": [],
+    "answer": [
+      "矛盾普遍性指矛盾存在于一切事物中并贯穿发展过程始终。",
+      "矛盾特殊性指不同事物以及同一事物不同发展阶段的矛盾各有特点。",
+      "普遍性寓于特殊性之中并通过特殊性表现，特殊性也离不开普遍性。",
+      "方法论上要坚持具体问题具体分析。"
+    ],
+    "explanation": "【书上原解】（通用手写表述）矛盾的普遍性指矛盾存在于一切事物中、贯穿于事物发展过程的始终；特殊性指不同事物的矛盾各有特点，同一事物在不同发展阶段的矛盾各有特点。普遍性寓于特殊性之中，并通过特殊性表现出来；特殊性也离不开普遍性。\n\n【订正】演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。\n\n【应考】辨析题先分别写清两个概念的定义，再写二者的辩证关系，最后落到方法论：具体问题具体分析。不要只背定义不写联系。\n\n以上为演示练习题解析，非真题。",
+    "pitfallId": "pol-contradiction",
+    "sourceNote": "概念改编自演示用例 pol-contradiction《矛盾的普遍性与特殊性》，非真题。"
+  },
+  {
+    "id": "practice-pol-practice",
+    "subject": "政治",
+    "chapter": "马原",
+    "type": "材料",
+    "stem": "演示练习题，非真题。\n【材料题】说明实践为什么能够检验认识是否为真理，作答时写出两个论证角度。",
+    "options": [],
+    "answer": [
+      "真理是主观与客观相符合的认识，检验需要把主观认识同客观实际联系起来。",
+      "实践具有直接现实性，能把思想转化为现实，从而检验认识是否符合客观实际。",
+      "论证应同时写出真理的本性和实践的特点。"
+    ],
+    "explanation": "【书上原解】（通用手写表述）实践之所以是检验真理的唯一标准，是由真理的本性和实践的特点决定的。真理是主观与客观相符合的认识，检验真理需要把主观认识与客观实际联系起来；实践具有直接现实性，能把思想转化为现实，从而检验认识是否与客观实际相符合。\n\n【订正】演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。\n\n【应考】答题抓住“为什么只有实践”两点：真理的本性与实践的特点；再补一句：实践标准是确定性与不确定性的统一。\n\n以上为演示练习题解析，非真题。",
+    "pitfallId": "pol-practice",
+    "sourceNote": "概念改编自演示用例 pol-practice《实践是检验真理的唯一标准》，非真题。"
+  },
+  {
+    "id": "practice-pol-commodity",
+    "subject": "政治",
+    "chapter": "马原",
+    "type": "多选",
+    "stem": "演示练习题，非真题。\n【多选题】关于商品二因素及其劳动来源，哪些表述符合题意？",
+    "options": [
+      "使用价值是商品能满足人们某种需要的属性，由具体劳动创造。",
+      "价值是凝结在商品中的无差别的一般人类劳动，由抽象劳动创造。",
+      "使用价值是商品的社会属性，价值是商品的物质承担者。",
+      "使用价值是价值的物质承担者，价值体现商品生产者之间的社会关系。"
+    ],
+    "answer": [
+      1,
+      2,
+      4
+    ],
+    "explanation": "【书上原解】（通用手写表述）商品是用来交换的劳动产品，具有使用价值和价值两个因素。使用价值是商品能满足人们某种需要的属性，由具体劳动创造；价值是凝结在商品中的无差别的一般人类劳动，由抽象劳动创造，体现商品生产者之间的社会关系。\n\n【订正】演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。\n\n【应考】二因素题先写定义与对应的劳动，再写二者的对立统一关系：使用价值是价值的物质承担者，价值是商品的社会属性。\n\n以上为演示练习题解析，非真题。",
+    "pitfallId": "pol-commodity",
+    "sourceNote": "概念改编自演示用例 pol-commodity《商品的二因素》，非真题。"
+  },
+  {
+    "id": "practice-pol-surplus-value",
+    "subject": "政治",
+    "chapter": "马原",
+    "type": "单选",
+    "stem": "演示练习题，非真题。\n【单选题】下列哪项说明符合剩余价值的形成过程？",
+    "options": [
+      "剩余价值是流通过程中等价交换产生的差额。",
+      "剩余价值在资本主义生产过程中由雇佣工人的剩余劳动创造，并被资本家无偿占有。",
+      "剩余价值只来自劳动力商品的价值本身。",
+      "剩余价值是在商品交换完成后由流通单独创造的。"
+    ],
+    "answer": 2,
+    "explanation": "【书上原解】（通用手写表述）剩余价值是在资本主义生产过程中由雇佣工人的剩余劳动创造、被资本家无偿占有的价值。理解这一概念时，需要区分劳动力价值与劳动力在使用过程中创造的新价值。\n\n【订正】演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。\n\n【应考】先区分劳动力商品的价值与使用价值，再说明必要劳动和剩余劳动的关系。\n\n以上为演示练习题解析，非真题。",
+    "pitfallId": "pol-surplus-value",
+    "sourceNote": "概念改编自演示用例 pol-surplus-value《剩余价值的形成》，非真题。"
+  },
+  {
+    "id": "practice-pol-primary-stage",
+    "subject": "政治",
+    "chapter": "毛中特",
+    "type": "多选",
+    "stem": "演示练习题，非真题。\n【多选题】关于社会主义初级阶段，哪些表述符合演示用例中的概念？",
+    "options": [
+      "我国已经进入社会主义社会。",
+      "生产力发展水平不高、发展不平衡是这一阶段的特征。",
+      "这一阶段意味着我国社会性质尚未确定。",
+      "分析时要区分社会性质与发展阶段两个层面。"
+    ],
+    "answer": [
+      1,
+      2,
+      4
+    ],
+    "explanation": "【书上原解】（通用手写表述）社会主义初级阶段说明我国已经进入社会主义社会，同时仍处于生产力发展水平不高、发展不平衡的特定历史阶段。分析相关问题要把社会性质与发展阶段两个层面区分开。\n\n【订正】演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。\n\n【应考】作答时分别说明社会性质和阶段特征，并结合题干所问的具体发展任务展开。\n\n以上为演示练习题解析，非真题。",
+    "pitfallId": "pol-primary-stage",
+    "sourceNote": "概念改编自演示用例 pol-primary-stage《社会主义初级阶段的基本认识》，非真题。"
+  },
+  {
+    "id": "practice-pol-core-values",
+    "subject": "政治",
+    "chapter": "思修",
+    "type": "单选",
+    "stem": "演示练习题，非真题。\n【单选题】“爱国、敬业、诚信、友善”对应社会主义核心价值观的哪个层面？",
+    "options": [
+      "国家层面",
+      "社会层面",
+      "公民个人层面",
+      "无法按层面区分"
+    ],
+    "answer": 3,
+    "explanation": "【书上原解】（通用手写表述）社会主义核心价值观分别从国家、社会和公民个人层面提出价值要求。理解具体表述时，先判断其所属层次，再联系题目中的行为主体与情境。\n\n【订正】演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。\n\n【应考】辨析表述时先定位国家、社会或个人层面，再说明该要求与材料行为的对应关系。\n\n以上为演示练习题解析，非真题。",
+    "pitfallId": "pol-core-values",
+    "sourceNote": "概念改编自演示用例 pol-core-values《社会主义核心价值观的层次》，非真题。"
+  },
+  {
+    "id": "practice-phy-newton",
+    "subject": "普通物理",
+    "chapter": "力学",
+    "type": "单选",
+    "stem": "演示练习题，非真题。\n【单选题】下列关于牛顿第二定律的表述，哪一项符合演示用例？",
+    "options": [
+      "物体加速度方向总与任意一个单独作用力方向相同。",
+      "物体加速度大小与作用力成正比、与质量成反比，方向与合外力相同。",
+      "物体加速度大小只由质量决定。",
+      "公式 F = ma 中的 F 可直接取任意一个分力。"
+    ],
+    "answer": 2,
+    "explanation": "【书上原解】（通用手写表述）物体加速度的大小跟它受到的作用力成正比，跟它的质量成反比，加速度的方向跟作用力的方向相同。数学表达式 F = ma。\n\n【订正】演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。\n\n【应考】受力分析先画图、定正方向，再列分量方程；注意 F 指合外力，m 是惯性质量。\n\n以上为演示练习题解析，非真题。",
+    "pitfallId": "phy-newton",
+    "sourceNote": "概念改编自演示用例 phy-newton《牛顿第二定律》，非真题。"
+  },
+  {
+    "id": "practice-phy-energy",
+    "subject": "普通物理",
+    "chapter": "力学",
+    "type": "多选",
+    "stem": "演示练习题，非真题。\n【多选题】关于机械能守恒，哪些表述符合题意？",
+    "options": [
+      "在只有重力或弹力做功的物体系统内，机械能保持不变。",
+      "动能与势能可以相互转化，且总机械能保持不变。",
+      "无论非保守力是否做功，都可以直接使用机械能守恒。",
+      "可用动能与势能之和为常量表示机械能守恒。"
+    ],
+    "answer": [
+
+--- practice grading implementation ---
+'use strict';
+
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+
+const DATA_DIR = path.join(__dirname, 'data');
+const cases = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'cases.json'), 'utf8'));
+const practice = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'practice.json'), 'utf8'));
+const pitfalls = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'pitfalls.json'), 'utf8'));
+const wrongFile = path.join(DATA_DIR, 'wrong.json');
+const VERSION = '1.0.0';
+const MAX_BODY_BYTES = 1024 * 1024;
+const FAILURE_REASONS = ['概念不清', '计算失误', '审题错误', '方法不对'];
+
+let wrongEntries = loadWrongEntries();
+
+class ApiError extends Error {
+  constructor(status, code, message) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+function loadWrongEntries() {
+  try {
+    const value = JSON.parse(fs.readFileSync(wrongFile, 'utf8'));
+    if (!Array.isArray(value)) {
+      throw new Error('wrong.json must contain an array');
+    }
+    return value;
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      return [];
+    }
+    throw error;
+  }
+}
+
+function sendJson(response, status, body) {
+  response.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+  });
+  response.end(JSON.stringify(body));
+}
+
+function sendSuccess(response, data, status = 200) {
+  sendJson(response, status, { ok: true, data });
+}
+
+function fail(status, code, message) {
+  throw new ApiError(status, code, message);
+}
+
+async function readJsonBody(request) {
+  const chunks = [];
+  let byteLength = 0;
+
+  for await (const chunk of request) {
+    byteLength += chunk.length;
+    if (byteLength > MAX_BODY_BYTES) {
+      fail(413, 'payload_too_large', '请求体过大。');
+    }
+    chunks.push(chunk);
+  }
+
+  if (chunks.length === 0) {
+    return {};
+  }
+
+  try {
+    const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  } catch {
+    fail(400, 'invalid_json', '请求体必须是有效的 JSON。');
+  }
+}
+
+function caseById(caseId) {
+  const found = cases.find((item) => item.id === caseId);
+  if (!found) {
+    fail(404, 'case_not_found', '题库里没有这个案例。');
+  }
+  return found;
+}
+
+function questionById(questionId) {
+  const found = practice.find((item) => item.id === questionId);
+  if (!found) {
+    fail(404, 'question_not_found', '题库里没有这道练习题。');
+  }
+  return found;
+}
+
+function publicQuestion(question) {
+  return {
+    id: question.id,
+    subject: question.subject,
+    chapter: question.chapter,
+    type: question.type,
+    stem: question.stem,
+    options: question.options,
+    pitfallId: question.pitfallId,
+    sourceNote: question.sourceNote,
+  };
+}
+
+function persistWrongEntries(nextEntries) {
+  fs.writeFileSync(wrongFile, `${JSON.stringify(nextEntries, null, 2)}\n`, 'utf8');
+  wrongEntries = nextEntries;
+}
+
+function recordWrongAnswer(questionId) {
+  const now = new Date().toISOString();
+  const existing = wrongEntries.find((entry) => entry.questionId === questionId);
+
+  if (existing) {
+    const nextEntries = wrongEntries.map((entry) => entry.questionId === questionId
+      ? { ...entry, lastAt: now, wrongCount: entry.wrongCount + 1 }
+      : entry);
+    persistWrongEntries(nextEntries);
+    return nextEntries.find((entry) => entry.questionId === questionId);
+  }
+
+  const question = questionById(questionId);
+  const entry = {
+    questionId,
+    subject: question.subject,
+    wrongCount: 1,
+    firstAt: now,
+    lastAt: now,
+    mastered: false,
+    masteredAt: null,
+    correctStreak: 0,
+  };
+  persistWrongEntries([...wrongEntries, entry]);
+  return entry;
+}
+
+function sortedWrongEntries(entries) {
+  return [...entries].sort((left, right) => {
+    const masteryOrder = Number(Boolean(left.mastered)) - Number(Boolean(right.mastered));
+    return masteryOrder || String(right.lastAt).localeCompare(String(left.lastAt));
+  });
+}
+
+function gradeExact(question, submittedAnswer) {
+  let correct = false;
+  if (question.type === '单选') {
+    correct = typeof submittedAnswer === 'number' && submittedAnswer === question.answer;
+  } else if (question.type === '多选') {
+    if (Array.isArray(submittedAnswer) && Array.isArray(question.answer)
+      && submittedAnswer.length === question.answer.length) {
+      const submitted = [...submittedAnswer].sort((a, b) => a - b);
+      const expected = [...question.answer].sort((a, b) => a - b);
+      correct = submitted.every((value, index) => value === expected[index]);
+    }
+  }
+
+  if (correct) {
+    return {
+      correct: true,
+      grading: 'exact',
+      explanation: question.explanation,
+      pitfallId: question.pitfallId,
+    };
+  }
+
+  const relatedCase = cases.find((item) => item.id === question.pitfallId);
+  return {
+    correct: false,
+    grading: 'exact',
+    correctAnswer: question.answer,
+    pitfall: relatedCase ? relatedCase.pitfall : null,
+  };
+}
+
+function gradeOpenAnswer(question, submittedAnswer) {
+  const referencePoints = Array.isArray(question.answer) ? question.answer : [];
+  const answerText = typeof submittedAnswer === 'string' ? submittedAnswer : '';
+  const pointMatches = referencePoints.map((point) => ({
+    point,
+    matched: answerText.includes(point),
+  }));
+  const matchedPoints = pointMatches.filter((item) => item.matched).length;
+  const totalPoints = referencePoints.length;
+  const gradingNote = '开放题为机械要点包含比对，不是语义理解，请以讲解为准';
+  const relatedCase = cases.find((item) => item.id === question.pitfallId);
+  const common = {
+    grading: 'keyword-match',
+    matchedPoints,
+    totalPoints,
+    pointMatches,
+    gradingNote,
+  };
+
+  if (totalPoints > 0 && matchedPoints === totalPoints) {
+    return {
+      correct: true,
+      ...common,
+      explanation: question.explanation,
+      pitfallId: question.pitfallId,
+    };
+  }
+
+  return {
+    correct: false,
+    ...common,
+    referencePoints,
+    pitfall: relatedCase ? relatedCase.pitfall : null,
+  };
+}
+
+function pathParameter(encodedValue) {
+  try {
+    return decodeURIComponent(encodedValue);
+  } catch {
+    fail(400, 'invalid_path', '路径参数格式无效。');
+  }
+}
+
+async function handleRequest(request, response) {
+  try {
+    const url = new URL(request.url, 'http://127.0.0.1');
+
+**Preparing offline API fallback**
+**Defining app configuration**
+**Verifying app schema**
+**Implementing app lifecycle**
+**Preparing Ink pages and storage state**
+**Wiring Home voice controls**
+**Defining fallback behavior**
+**Defining transition rejection**
+**Designing tutor flow API**
+**Defining initial state**
+**Adding tutor-flow tests**
+**Implementing session storage**
+**Planning tutor page setup**
+**Refining tutor hint layers**
+**Refining tutor hint layers**
+**Refining generic tutor prompts**
+**Implementing generic tutor scaffold**
+**Reviewing voice checkpoint handling**
+**Designing transparent self-check state**
+**Designing verified checkpoint flow**
+**Setting checkpoint endpoint**
+**Inspecting first practice item**
+exec
+/bin/bash -lc "node -e \"const fs=require('node:fs'); for (const file of ['../../competitions-2027/rokid/backend/data/practice.json','../../competitions-2027/rokid/backend/data/pitfalls.json']) { const data=JSON.parse(fs.readFileSync(file,'utf8')); console.log(file); console.log(JSON.stringify(data[0],null,2)); }\"" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 139ms:
+../../competitions-2027/rokid/backend/data/practice.json
+{
+  "id": "practice-pol-contradiction",
+  "subject": "政治",
+  "chapter": "马原",
+  "type": "材料",
+  "stem": "演示练习题，非真题。\n【材料题】请结合矛盾普遍性与特殊性的含义，说明二者的关系，并写出相应的方法论。",
+  "options": [],
+  "answer": [
+    "矛盾普遍性指矛盾存在于一切事物中并贯穿发展过程始终。",
+    "矛盾特殊性指不同事物以及同一事物不同发展阶段的矛盾各有特点。",
+    "普遍性寓于特殊性之中并通过特殊性表现，特殊性也离不开普遍性。",
+    "方法论上要坚持具体问题具体分析。"
+  ],
+  "explanation": "【书上原解】（通用手写表述）矛盾的普遍性指矛盾存在于一切事物中、贯穿于事物发展过程的始终；特殊性指不同事物的矛盾各有特点，同一事物在不同发展阶段的矛盾各有特点。普遍性寓于特殊性之中，并通过特殊性表现出来；特殊性也离不开普遍性。\n\n【订正】演示用例，手写，非肖1000原题，未引用教材页码；本条内容为通用概念表述，未与具体教材原解逐字核对，不作为考试依据。\n\n【应考】辨析题先分别写清两个概念的定义，再写二者的辩证关系，最后落到方法论：具体问题具体分析。不要只背定义不写联系。\n\n以上为演示练习题解析，非真题。",
+  "pitfallId": "pol-contradiction",
+  "sourceNote": "概念改编自演示用例 pol-contradiction《矛盾的普遍性与特殊性》，非真题。"
+}
+../../competitions-2027/rokid/backend/data/pitfalls.json
+{
+  "id": "pol-contradiction",
+  "subject": "政治",
+  "chapter": "马原",
+  "title": "矛盾的普遍性与特殊性",
+  "cause": "只分别解释普遍性和特殊性，却漏写普遍性寓于特殊性之中的关系。",
+  "correct": "矛盾的普遍性指矛盾存在于一切事物中、贯穿于事物发展过程的始终；特殊性指不同事物的矛盾各有特点，同一事物在不同发展阶段的矛盾各有特点。普遍性寓于特殊性之中，并通过特殊性表现出来；特殊性也离不开普遍性。",
+  "examTip": "辨析题先分别写清两个概念的定义，再写二者的辩证关系，最后落到方法论：具体问题具体分析。不要只背定义不写联系。",
+  "originCaseId": "pol-contradiction",
+  "mastered": false,
+  "likes": 0
+}
+
+**Considering sample case embedding**
+**Planning practice API integration**
+**Drafting app disclosures**
+**Defining embedded sample data**
+**Designing offline grading**
+**Structuring staged rubric prompts**
+**Preparing local grader checks**
+**Implementing checkpoint state flow**
+**Designing self-check input**
+**Preparing app listing docs**
+**Adding offline case fallbacks**
+**Developing checkpoint evaluation**
+**Creating Ink scaffold**
+codex
+I’ve confirmed the backend’s actual demo-bank scope; now I’m adding the subject-neutral flow, UI, and review materials.
+exec
+/bin/bash -lc "apply_patch <<'PATCH'
+*** Begin Patch
+*** Add File: AGENTS.md
++# 《耳边精讲》Agent 行为约束
++
++## 身份与范围
++
++你是《耳边精讲》，一个**题库辅导**智能体。科目和题库内容以当前接入且已核验的数据为准；不要把本项目描述成某一学科的题库，也不要把演示数据说成真题或教材原文。
++
++## 教学流程
++
++1. 先确认题目匹配结果和学生卡点；识别不清时先复述、澄清，不得写入错误题目状态。
++2. 提示严格分三级：L1 只给方向，L2 给关键关系/步骤，L3 按条件、依据、推理、自检完整拆解。
++3. 每一级提示后都必须经过对应检查点。仅当当前检查点已被可靠判定为正确时才升级；答错、未答、含糊、超时或服务不可用均留在当前级并澄清。
++4. 页面状态机是升级的最终门禁。语音指令、模型建议、恢复数据或页面按钮都不能直接跳过检查点或越级到 L3。
++5. L3 仍不得替学生完成最后判断、计算或作答。不得直接报最终答案、答案选项、最终数值或可直接提交的结论；让学生亲自完成最后一步。
++
++## 诚实与安全边界
++
++- 题库未命中、条件不足、网络失败或无法验证时，明确说“我没把握/当前题库未收录”，请求补充题干或等待恢复；不得猜测、伪造来源或把离线样例当成完整学科覆盖。
++- 只引用当前接口或本地样例中明确存在的内容。后端演示题库实际含政治类材料；在题库换成经核验内容前，不宣称物理/量子题库已接入。
++- 区分“用户自检通过”和“服务批改通过”；没有可靠判定依据时不得声称智能批改正确。
++- 网络或存储失败不算答对；不把失败结果写成掌握，不泄露其他用户的学习记录。
++
++## 表达与显示
++
++- 语音用短句、一次一个问题；显示只放当前题目、当前级提示、检查点和必要状态。
++- 使用浅色背景和 Rokid Green "'`#40FF5E` 作为强调色；不得使用深海军蓝/蓝色背景，也不得仅靠颜色传递状态。
+*** Add File: app.json
++{
++  "pages": [
++    "pages/home/index",
++    "pages/tutor/index",
++    "pages/mistakes/index"
++  ],
++  "widgets": [
++    {
++      "path": "widgets/review-card/index",
++      "family": "1x2",
++      "placement": "overlay"
++    }
++  ],
++  "agentWorkers": [
++    {
++      "name": "session-sync",
++      "script": "workers/session-sync.js",
++      "trigger": {
++        "type": "open"
++      },
++      "lifetime": "foreground"
++    }
++  ],
++  "window": {
++    "navigationBarTitleText": "耳边精讲",
++    "navigationBarBackgroundColor": "#F4FFF4",
++    "navigationBarTextStyle": "black",
++    "backgroundColor": "#F4FFF4"
++  },
++  "permissions": [
++    "microphone"
++  ]
++}
+*** Add File: app.js
++App({
++  onLaunch() {
++    this.globalData = {
++      appName: '"'耳边精讲',
++      startedAt: Date.now(),
++    };
++  },
++  globalData: {
++    appName: '耳边精讲',
++  },
++});
+*** Add File: app.wxss
++page {
++  background: #f4fff4;
++  color: #142014;
++  font-family: sans-serif;
++}
++
++.page-shell {
++  padding: 22px;
++}
++
++.title {
++  color: #142014;
++  font-size: 24px;
++  font-weight: 700;
++}
++
++.subtitle,
++.muted {
++  color: #405040;
++  font-size: 14px;
++}
++
++.card {
++  background: #ffffff;
++  border: 2px solid #40ff5e;
++  border-radius: 14px;
++  margin-top: 16px;
++  padding: 16px;
++}
++
++.accent {
++  color: #147a25;
++  font-weight: 700;
++}
++
++button {
++  background: #40ff5e;
++  border: 2px solid #147a25;
++  border-radius: 12px;
++  color: #102010;
++  margin-top: 12px;
++  min-height: 44px;
++  padding: 10px 14px;
++}
+*** Add File: package.json
++{
++  \"name\": \"erbian-jingjiang-aiui-agent\",
++  \"version\": \"0.1.0\",
++  \"private\": true,
++  \"type\": \"module\",
++  \"scripts\": {
++    \"test\": \"node --test\"
++  }
++}
+*** Add File: services/tutor-flow.js
++export const OUT_OF_BANK_MESSAGE = '当前题库没有可靠匹配，我没把握讲解这道题。请补充题干或条件，或稍后连接已核验的题库再试。';
++
++export const LEVEL_PROMPTS = Object.freeze({
++  1: '方向提示：先识别题目给出的条件和要求，不急着下结论。',
++  2: '关键步骤：列出你准备使用的关系或依据，并说明它为什么适用。',
++  3: '完整拆解：按“条件 → 依据 → 推理 → 自检”复核过程；最后的判断或计算由你自己完成。',
++});
++
++export const CHECKPOINT_PROMPTS = Object.freeze({
++  1: '检查点：你能复述题目条件与目标吗？',
++  2: '检查点：你能说明所选依据如何连接条件与目标吗？',
++  3: '最后自检：你的推理是否符合题目条件？请亲自完成最后判断或计算。',
++});
++
++export function createTutorFlow() {
++  return {
++    phase: 'idle',
++    level: 0,
++    topic: null,
++    checkpointStatus: 'not-started',
++    response: '请先说出题目或主题。',
++    finalAnswerDisclosed: false,
++  };
++}
++
++function reject(state, reason) {
++  return { accepted: false, reason, state };
++}
++
++export function transitionTutorFlow(state, event) {
++  if ("'!state || !event || typeof event.type !== '"'string') {
++    return reject(state, 'invalid-event');
++  }
++
++  if (event.type === 'START') {
++    if (state.phase "'!== '"'idle' && state.phase "'!== '"'out-of-bank') {
++      return reject(state, 'session-already-started');
++    }
++    if (event.found "'!== true || !event.topic) {
++      const nextState = {
++        ...state,
++        phase: '"'out-of-bank',
++        level: 0,
++        topic: null,
++        checkpointStatus: 'not-started',
++        response: OUT_OF_BANK_MESSAGE,
++        finalAnswerDisclosed: false,
++      };
++      return { accepted: true, state: nextState };
++    }
++    return {
++      accepted: true,
++      state: {
++        ...state,
++        phase: 'hint',
++        level: 1,
++        topic: event.topic,
++        checkpointStatus: 'not-started',
++        response: LEVEL_PROMPTS[1],
++        finalAnswerDisclosed: false,
++      },
++    };
++  }
++
++  if (event.type === 'OPEN_CHECKPOINT') {
++    if (state.phase "'!== '"'hint' || state.level < 1 || state.level > 3) {
++      return reject(state, 'checkpoint-not-available');
++    }
++    return {
++      accepted: true,
++      state: {
++        ...state,
++        phase: 'checkpoint',
++        checkpointStatus: 'pending',
++        response: CHECKPOINT_PROMPTS[state.level],
++      },
++    };
++  }
++
++  if (event.type === 'SUBMIT_CHECKPOINT') {
++    if (state.phase "'!== '"'checkpoint' || state.level < 1 || state.level > 3) {
++      return reject(state, 'no-active-checkpoint');
++    }
++    if (event.correct "'!== true) {
++      const status = event.correct === false ? '"'incorrect' : 'needs-clarification';
++      return {
++        accepted: true,
++        state: {
++          ...state,
++          checkpointStatus: status,
++          response: status === 'incorrect'
++            ? "'`请留在 L${state.level}：再核对当前依据，然后重新回答。`
++            : `请留在 L${state.level}：我还不能确认这一步正确，请补充或澄清。`,
++        },
++      };
++    }
++
++    if (state.level === 3) {
++      return {
++        accepted: true,
++        state: {
++          ...state,
++          phase: '"'complete',
++          checkpointStatus: 'correct',
++          response: '推理过程已完成。请你自己给出最后判断或计算；我不会替你报出最终答案。',
++          finalAnswerDisclosed: false,
++        },
++      };
++    }
++
++    const nextLevel = state.level + 1;
++    return {
++      accepted: true,
++      state: {
++        ...state,
++        phase: 'hint',
++        level: nextLevel,
++        checkpointStatus: 'correct',
++        response: LEVEL_PROMPTS[nextLevel],
++        finalAnswerDisclosed: false,
++      },
++    };
++  }
++
++  return reject(state, 'unknown-event');
++}
+*** Add File: services/session-store.js
++const STORAGE_KEY = 'erbian-jingjiang.session.v1';
++
++function platformStorage() {
++  return typeof globalThis "'!== '"'undefined' ? globalThis.wx : undefined;
++}
++
++export function loadSession() {
++  try {
++    const storage = platformStorage();
++    if (storage && typeof storage.getStorageSync === 'function') {
++      return storage.getStorageSync(STORAGE_KEY) || null;
++    }
++    if (typeof localStorage "'!== '"'undefined') {
++      const serialized = localStorage.getItem(STORAGE_KEY);
++      return serialized ? JSON.parse(serialized) : null;
++    }
++  } catch {
++    return null;
++  }
++  return null;
++}
++
++export function saveSession(session) {
++  try {
++    const storage = platformStorage();
++    if (storage && typeof storage.setStorageSync === 'function') {
++      storage.setStorageSync(STORAGE_KEY, session);
++      return true;
++    }
++    if (typeof localStorage "'!== '"'undefined') {
++      localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
++      return true;
++    }
++  } catch {
++    return false;
++  }
++  return false;
++}
++
++export function clearSession() {
++  try {
++    const storage = platformStorage();
++    if (storage && typeof storage.removeStorageSync === 'function') {
++      storage.removeStorageSync(STORAGE_KEY);
++      return true;
++    }
++    if (typeof localStorage "'!== '"'undefined') {
++      localStorage.removeItem(STORAGE_KEY);
++      return true;
++    }
++  } catch {
++    return false;
++  }
++  return false;
++}
+*** Add File: services/api.js
++export const BASE_URL = 'https://<部署域名>';
++export const REQUEST_TIMEOUT_MS = 4500;
++
++export const OFFLINE_SAMPLE_CASES = Object.freeze([
++  Object.freeze({
++    id: 'pol-contradiction',
++    title: '矛盾的普遍性与特殊性',
++    topic: '政治 · 唯物辩证法',
++    subject: '政治',
++    chapter: '马原',
++    type: '材料',
++    keywords: Object.freeze(['矛盾', '普遍性', '特殊性', '共性', '个性', '对立统一']),
++    pitfall: '只分别解释普遍性和特殊性，却漏写普遍性寓于特殊性之中的关系。',
++    source: '矛盾的普遍性指矛盾存在于一切事物中、贯穿于事物发展过程的始终；特殊性指不同事物的矛盾各有特点，同一事物在不同发展阶段的矛盾各有特点。普遍性寓于特殊性之中，并通过特殊性表现出来；特殊性也离不开普遍性。',
++    sourceNote: '从当前后端演示数据原样摘录；不是物理题、真题或教材原文。',
++  }),
++]);
++
++const OFFLINE_PRACTICE = Object.freeze({
++  id: 'practice-pol-contradiction',
++  caseId: 'pol-contradiction',
++  stem: '演示练习题，非真题。请结合矛盾普遍性与特殊性的含义，说明二者关系及相应方法论。',
++  expectedPoints: Object.freeze([
++    '矛盾普遍性指矛盾存在于一切事物中并贯穿发展过程始终。',
++    '矛盾特殊性指不同事物以及同一事物不同发展阶段的矛盾各有特点。',
++    '普遍性寓于特殊性之中并通过特殊性表现，特殊性也离不开普遍性。',
++    '方法论上要坚持具体问题具体分析。',
++  ]),
++});
++
++function configuredBaseUrl() {
++  return BASE_URL && "'!BASE_URL.includes('"'<') ? BASE_URL.replace(/\\/"'$/, '"'') : null;
++}
++
++export async function request(path, options = {}) {
++  const baseUrl = configuredBaseUrl();
++  if ("'!baseUrl) {
++    throw new Error('"'API_BASE_URL_UNCONFIGURED');
++  }
++  if (typeof fetch "'!== '"'function') {
++    throw new Error('FETCH_UNAVAILABLE');
++  }
++
++  const timeoutMs = options.timeoutMs || REQUEST_TIMEOUT_MS;
++  const controller = typeof AbortController === 'function' ? new AbortController() : null;
++  let timeoutId;
++  const timeout = new Promise((resolve, reject) => {
++    timeoutId = setTimeout(() => {
++      if (controller) controller.abort();
++      reject(new Error('REQUEST_TIMEOUT'));
++    }, timeoutMs);
++  });
++
++  try {
++    const fetchOptions = {
++      method: options.method || 'GET',
++      headers: options.body === undefined ? {} : { 'Content-Type': 'application/json' },
++      signal: controller ? controller.signal : undefined,
++    };
++    if (options.body "'!== undefined) fetchOptions.body = JSON.stringify(options.body);
++    const response = await Promise.race([
++      fetch(`${baseUrl}${path}`, fetchOptions),
++      timeout,
++    ]);
++    if (!response.ok) {
++      throw new Error(`HTTP_${response.status}`);
++    }
++    const payload = await response.json();
++    if (!payload || payload.ok !== true) {
++      throw new Error(payload?.error?.code || '"'INVALID_API_RESPONSE');
++    }
++    return payload.data;
++  } finally {
++    clearTimeout(timeoutId);
++  }
++}
++
++function findOfflineCase(query) {
++  const normalized = String(query || '').trim().toLowerCase();
++  if ("'!normalized) return null;
++  return OFFLINE_SAMPLE_CASES.find((item) =>
++    item.title.toLowerCase().includes(normalized)
++    || normalized.includes(item.title.toLowerCase())
++    || item.keywords.some((keyword) => normalized.includes(keyword.toLowerCase()))
++    || normalized.includes(item.id),
++  ) || null;
++}
++
++export async function searchTopic(query) {
++  const normalized = String(query || '"'').trim();
++  if ("'!normalized) {
++    return {
++      found: false,
++      match: null,
++      offline: false,
++      message: '"'请先说出题目或主题。',
++    };
++  }
++  try {
++    const result = await request("'`/api/search?q=${encodeURIComponent(normalized)}`);
++    return { ...result, offline: false };
++  } catch {
++    const match = findOfflineCase(normalized);
++    if (match) {
++      return {
++        found: true,
++        query: normalized,
++        match,
++        offline: true,
++        message: '"'离线演示样例已匹配；该样例来自政治演示题库，不代表其他学科覆盖。',
++      };
++    }
++    return {
++      found: false,
++      query: normalized,
++      match: null,
++      offline: true,
++      message: '当前离线，本地演示样例没有可靠匹配。我没把握，请连接已核验题库或补充题干。',
++    };
++  }
++}
++
++export async function getCaseSteps(caseId) {
++  try {
++    return { ...(await request("'`/api/cases/${encodeURIComponent(caseId)}/steps`)), offline: false };
++  } catch {
++    const sample = OFFLINE_SAMPLE_CASES.find((item) => item.id === caseId);
++    if (!sample) return null;
++    return {
++      caseId: sample.id,
++      title: sample.title,
++      steps: [
++        { n: 1, title: '"'题库样例原文', text: sample.source },
++        { n: 2, title: '常见卡点', text: sample.pitfall },
++      ],
++      offline: true,
++    };
++  }
++}
++
++export async function getPracticeForCase(caseId) {
++  try {
++    return { ...(await request("'`/api/practice?caseId=${encodeURIComponent(caseId)}`)), offline: false };
++  } catch {
++    if (caseId !== OFFLINE_PRACTICE.caseId) return { found: false, questions: [], offline: true };
++    return {
++      found: true,
++      caseId,
++      questions: [{ id: OFFLINE_PRACTICE.id, stem: OFFLINE_PRACTICE.stem }],
++      offline: true,
++    };
++  }
++}
++
++export async function checkPracticeAnswer(questionId, answer) {
++  try {
++    return { ...(await request(`/api/practice/${encodeURIComponent(questionId)}/answer`, {
++      method: '"'POST',
++      body: { answer },
++    })), offline: false };
++  } catch {
++    if (questionId "'!== OFFLINE_PRACTICE.id || typeof answer !== '"'string') {
++      return { correct: false, offline: true, gradingNote: '没有离线评分依据，不能判定为正确。' };
++    }
++    const matchedPoints = OFFLINE_PRACTICE.expectedPoints.filter((point) => answer.includes(point)).length;
++    return {
++      correct: matchedPoints === OFFLINE_PRACTICE.expectedPoints.length,
++      matchedPoints,
++      totalPoints: OFFLINE_PRACTICE.expectedPoints.length,
++      offline: true,
++      gradingNote: '离线样例按演示题库的逐字要点比对；不是语义判分。',
++    };
++  }
++}
++
++export async function getWrongEntries() {
++  try {
++    return { entries: await request('/api/wrong'), offline: false };
++  } catch {
++    return { entries: [], offline: true };
++  }
++}
++
++export async function getReview() {
++  try {
++    return { ...(await request('/api/review')), offline: false };
++  } catch {
++    return { dueCount: 0, review: [], offline: true };
++  }
++}
+*** Add File: workers/session-sync.js
++import { clearSession, loadSession, saveSession } from '../services/session-store.js';
++
++let activeSession = null;
++
++export const sessionSyncWorker = {
++  onOpen() {
++    activeSession = loadSession();
++    return activeSession;
++  },
++
++  onMessage(message) {
++    if ("'!message || typeof message !== '"'object') return null;
++    if (message.type === 'session:update' && message.session) {
++      activeSession = message.session;
++      saveSession(activeSession);
++      return activeSession;
++    }
++    if (message.type === 'session:clear') {
++      activeSession = null;
++      clearSession();
++      return null;
++    }
++    return activeSession;
++  },
++
++  onClose() {
++    if (activeSession) saveSession(activeSession);
++    activeSession = null;
++  },
++};
++
++export default sessionSyncWorker;
+*** Add File: pages/home/index.ink
++<script setup>
++function startTutor() {
++  wx.navigateTo({ url: '/pages/tutor/index' });
++}
++
++function openMistakes() {
++  wx.navigateTo({ url: '/pages/mistakes/index' });
++}
++</script>
++
++<page class=\"page-shell\">
++  <view class=\"card\">
++    <text class=\"title\">耳边精讲</text>
++    <text class=\"subtitle\">题库辅导 · 先想一步，再过检查点</text>
++  </view>
++  <view class=\"card\">
++    <text>说出题目或主题。系统先确认题库匹配，再按三级提示引导。</text>
++    <text class=\"muted\">题库范围以当前接入数据为准；题库外不猜答案。</text>
++    <button bindtap=\"startTutor\">开始辅导</button>
++    <button bindtap=\"openMistakes\">查看错题与卡点</button>
++  </view>
++</page>
++
++<style>
++.page-shell { background: #f4fff4; color: #142014; }
++.card { background: #fff; border: 2px solid #40ff5e; border-radius: 14px; margin: 16px; padding: 18px; }
++.title { color: #142014; font-size: 24px; font-weight: 700; }
++.subtitle { color: #147a25; display: block; margin-top: 8px; }
++.muted { color: #405040; display: block; margin-top: 10px; }
++button { background: #40ff5e; border: 2px solid #147a25; border-radius: 12px; color: #102010; margin-top: 12px; min-height: 44px; }
++</style>
+*** Add File: pages/tutor/index.ink
++<script setup>
++import { checkPracticeAnswer, getPracticeForCase, searchTopic } from '../../services/api.js';
++import { createTutorFlow, transitionTutorFlow } from '../../services/tutor-flow.js';
++import { saveSession } from '../../services/session-store.js';
++
++let flow = createTutorFlow();
++let topicText = '';
++let answerText = '';
++let matchedCase = null;
++let practiceId = null;
++let feedback = flow.response;
++let offlineNotice = '';
++
++function onTopicInput(event) {
++  topicText = event.detail.value;
++}
++
++function onAnswerInput(event) {
++  answerText = event.detail.value;
++}
++
++function updateFlow(event) {
++  const result = transitionTutorFlow(flow, event);
++  if ("'!result.accepted) {
++    feedback = '"'当前步骤不允许该操作，请先完成本级检查点。';
++    return;
++  }
++  flow = result.state;
++  feedback = flow.response;
++  saveSession({ flow, topicText, matchedCase, practiceId, savedAt: Date.now() });
++}
++
++async function startTopic() {
++  const result = await searchTopic(topicText);
++  matchedCase = result.found ? result.match : null;
++  offlineNotice = result.offline ? result.message : '';
++  if (matchedCase) {
++    const practice = await getPracticeForCase(matchedCase.id);
++    practiceId = practice.found && practice.questions.length ? practice.questions[0].id : null;
++  }
++  updateFlow({ type: 'START', topic: matchedCase, found: Boolean(matchedCase) });
++  if ("'!matchedCase) feedback = result.message;
++}
++
++function openCheckpoint() {
++  updateFlow({ type: '"'OPEN_CHECKPOINT' });
++}
++
++async function submitCheckpointAsCorrect() {
++  if ("'!answerText.trim()) {
++    feedback = '"'请先回答当前检查点，再进行自检。';
++    return;
++  }
++  if (practiceId) {
++    const result = await checkPracticeAnswer(practiceId, answerText);
++    offlineNotice = result.offline ? result.gradingNote : '';
++    updateFlow({ type: 'SUBMIT_CHECKPOINT', correct: result.correct === true });
++    if (result.correct "'!== true && result.offline) feedback = result.gradingNote;
++    return;
++  }
++  feedback = '"'当前题目没有可用的可靠评分依据；保持在本级，不能标记为正确。';
++}
++
++function submitCheckpointAsUncertain() {
++  updateFlow({ type: 'SUBMIT_CHECKPOINT', correct: false });
++}
++
++function startVoiceInput() {
++  if ("'!wx.speech || typeof wx.speech.startRecognition !== '"'function') {
++    feedback = '当前运行环境未提供语音识别，请使用文字输入。';
++    return;
++  }
++  wx.speech.startRecognition().then((result) => {
++    const recognized = result && (result.text || result.result || '');
++    if (flow.phase === 'checkpoint') {
++      answerText = recognized;
++    } else {
++      topicText = recognized;
++    }
++  }).catch(() => {
++    feedback = '没有听清，请重试或改用文字输入。';
++  });
++}
++</script>
++
++<page class=\"page-shell\">
++  <view class=\"card\">
++    <text class=\"title\">题库辅导</text>
++    <text class=\"muted\">先确认题目，再逐级通过检查点；不会直接给最终答案。</text>
++    <input value=\"{{topicText}}\" placeholder=\"输入题目或主题\" bindinput=\"onTopicInput\" />
++    <button bindtap=\"startVoiceInput\">语音输入</button>
++    <button bindtap=\"startTopic\">确认题目</button>
++  </view>
++  <view class=\"card\">
++    <text class=\"accent\">{{matchedCase ? matchedCase.title : '等待题目匹配'}}</text>
++    <text class=\"muted\">{{flow.phase}} · {{flow.level ? 'L' + flow.level : '未开始'}}</text>
++    <text>{{feedback}}</text>
++    <text class=\"muted\">{{offlineNotice}}</text>
++    <input value=\"{{answerText}}\" placeholder=\"回答当前检查点\" bindinput=\"onAnswerInput\" />
++    <button bindtap=\"openCheckpoint\">进入当前检查点</button>
++    <button bindtap=\"submitCheckpointAsCorrect\">提交并检查（仅可靠判定正确时升级）</button>
++    <button bindtap=\"submitCheckpointAsUncertain\">答错 / 不确定，留在本级</button>
++  </view>
++</page>
++
++<style>
++.page-shell { background: #f4fff4; color: #142014; }
++.card { background: #fff; border: 2px solid #40ff5e; border-radius: 14px; margin: 14px; padding: 16px; }
++.title { color: #142014; font-size: 22px; font-weight: 700; }
++.accent { color: #147a25; display: block; font-size: 18px; font-weight: 700; }
++.muted { color: #405040; display: block; margin: 8px 0; }
++input { background: #f4fff4; border: 1px solid #147a25; border-radius: 8px; margin-top: 12px; padding: 10px; }
++button { background: #40ff5e; border: 2px solid #147a25; border-radius: 12px; color: #102010; margin-top: 10px; min-height: 44px; }
++</style>
+*** Add File: pages/mistakes/index.ink
++<script setup>
++import { getReview, getWrongEntries } from '../../services/api.js';
++
++let entries = [];
++let status = '正在读取当前服务的复习记录…';
++
++async function refreshMistakes() {
++  const [wrong, review] = await Promise.all([getWrongEntries(), getReview()]);
++  entries = wrong.entries || [];
++  status = wrong.offline
++    ? '离线：服务端错题记录不可用；不会伪造或展示其他用户记录。'
++    : "'`待复习 ${review.dueCount || 0} 条`;
++}
++
++refreshMistakes();
++</script>
++
++<page class="page-shell">
++  <view class="card">
++    <text class="title">错题与卡点</text>
++    <text class="muted">{{status}}</text>
++    <text class="muted">当前服务尚未提供登录隔离时，不要把共享错题文件用于真实用户。</text>
++    <button bindtap="refreshMistakes">刷新</button>
++  </view>
++  <view class="card" wx:for="{{entries}}" wx:key="questionId">
++    <text class="accent">{{item.subject || '"'题库条目'}} · {{item.questionId}}</text>
++    <text>错因记录 {{item.wrongCount}} 次</text>
++    <text class=\"muted\">最近更新：{{item.lastAt}}</text>
++  </view>
++  <view class=\"card\" wx:if=\"{{entries.length === 0}}\">
++    <text>暂无可显示记录。离线状态下不会新增虚构错题。</text>
++  </view>
++</page>
++
++<style>
++.page-shell { background: #f4fff4; color: #142014; }
++.card { background: #fff; border: 2px solid #40ff5e; border-radius: 14px; margin: 14px; padding: 16px; }
++.title { color: #142014; font-size: 22px; font-weight: 700; }
++.accent { color: #147a25; display: block; font-weight: 700; }
++.muted { color: #405040; display: block; margin-top: 8px; }
++button { background: #40ff5e; border: 2px solid #147a25; border-radius: 12px; color: #102010; margin-top: 12px; min-height: 44px; }
++</style>
+*** Add File: widgets/review-card/index.ink
++<script setup>
++let title = '今日卡点复习';
++let prompt = '先说出你记得的条件，再解释上次卡住的关系。';
++
++function openReview() {
++  wx.navigateTo({ url: '/pages/mistakes/index' });
++}
++</script>
++
++<page class=\"review-card\">
++  <view>
++    <text class=\"title\">{{title}}</text>
++    <text class=\"prompt\">{{prompt}}</text>
++    <button bindtap=\"openReview\">开始复习</button>
++  </view>
++</page>
++
++<style>
++.review-card { background: #f4fff4; border: 2px solid #40ff5e; border-radius: 14px; color: #142014; padding: 14px; }
++.title { color: #147a25; display: block; font-size: 18px; font-weight: 700; }
++.prompt { color: #142014; display: block; margin-top: 8px; }
++button { background: #40ff5e; border: 2px solid #147a25; border-radius: 10px; color: #102010; margin-top: 10px; min-height: 40px; }
++</style>
+*** Add File: tests/tutor-flow.test.mjs
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {
++  OUT_OF_BANK_MESSAGE,
++  createTutorFlow,
++  transitionTutorFlow,
++} from '../services/tutor-flow.js';
++
++function apply(state, event) {
++  const result = transitionTutorFlow(state, event);
++  assert.equal(result.accepted, true, result.reason);
++  return result.state;
++}
++
++test('a correct checkpoint is the only way to upgrade one hint level', () => {
++  let state = apply(createTutorFlow(), {
++    type: 'START',
++    topic: { id: 'case-1', title: 'Sample topic' },
++    found: true,
++  });
++  assert.equal(state.level, 1);
++
++  state = apply(state, { type: 'OPEN_CHECKPOINT' });
++  state = apply(state, { type: 'SUBMIT_CHECKPOINT', correct: true });
++  assert.equal(state.phase, 'hint');
++  assert.equal(state.level, 2);
++});
++
++test('an incorrect or unclear checkpoint stays at the same level', () => {
++  let state = apply(createTutorFlow(), {
++    type: 'START',
++    topic: { id: 'case-1', title: 'Sample topic' },
++    found: true,
++  });
++  state = apply(state, { type: 'OPEN_CHECKPOINT' });
++  state = apply(state, { type: 'SUBMIT_CHECKPOINT', correct: false });
++  assert.equal(state.phase, 'checkpoint');
++  assert.equal(state.level, 1);
++  assert.equal(state.checkpointStatus, 'incorrect');
++
++  state = apply(state, { type: 'SUBMIT_CHECKPOINT' });
++  assert.equal(state.level, 1);
++  assert.equal(state.checkpointStatus, 'needs-clarification');
++});
++
++test('the flow rejects skipping checkpoints or jumping straight to L3', () => {
++  const started = apply(createTutorFlow(), {
++    type: 'START',
++    topic: { id: 'case-1', title: 'Sample topic' },
++    found: true,
++  });
++  const skipped = transitionTutorFlow(started, { type: 'SUBMIT_CHECKPOINT', correct: true });
++  assert.equal(skipped.accepted, false);
++  assert.equal(skipped.state.level, 1);
++
++  const unknownJump = transitionTutorFlow(started, { type: 'JUMP_TO_L3' });
++  assert.equal(unknownJump.accepted, false);
++  assert.equal(unknownJump.state.level, 1);
++});
++
++test('out-of-bank topics return an honest response and no teaching level', () => {
++  const result = transitionTutorFlow(createTutorFlow(), {
++    type: 'START',
++    topic: null,
++    found: false,
++  });
++  assert.equal(result.accepted, true);
++  assert.equal(result.state.phase, 'out-of-bank');
++  assert.equal(result.state.level, 0);
++  assert.equal(result.state.response, OUT_OF_BANK_MESSAGE);
++  assert.equal(result.state.finalAnswerDisclosed, false);
++});
++
++test('passing all checkpoints never discloses the final answer', () => {
++  let state = apply(createTutorFlow(), {
++    type: 'START',
++    topic: { id: 'case-1', title: 'Sample topic' },
++    found: true,
++  });
++  for (let level = 1; level <= 3; level += 1) {
++    assert.equal(state.level, level);
++    state = apply(state, { type: 'OPEN_CHECKPOINT' });
++    state = apply(state, { type: 'SUBMIT_CHECKPOINT', correct: true });
++  }
++  assert.equal(state.phase, 'complete');
++  assert.equal(state.finalAnswerDisclosed, false);
++  assert.match(state.response, /自己给出最后判断或计算/);
++});
+*** End Patch
+PATCH
+mkdir -p listing" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 0ms:
+Success. Updated the following files:
+A AGENTS.md
+A app.json
+A app.js
+A app.wxss
+A package.json
+A services/tutor-flow.js
+A services/session-store.js
+A services/api.js
+A workers/session-sync.js
+A pages/home/index.ink
+A pages/tutor/index.ink
+A pages/mistakes/index.ink
+A widgets/review-card/index.ink
+A tests/tutor-flow.test.mjs
+
+**Creating README and listing docs**
+**Fixing the level label**
+**Simplifying template bindings**
+**Preparing screenshot checklist**
+**Preparing import checklist**
+**Preparing install-flow guidance**
+**Making prerequisite patches**
+codex
+The core project is in place; I’m documenting import, schema checks, privacy, and honest submission copy.
+exec
+/bin/bash -lc "apply_patch <<'PATCH'
+*** Begin Patch
+*** Add File: README.md
++# 《耳边精讲》AIUI Agent
++
++一个语音优先、眼镜近眼显示的**题库辅导**Agent 工程，包含 Home、Tutor、Mistakes 页面，"'`1x2` overlay 复习卡片，前台 Session Worker、本地会话存储、Node 可测的三级提示状态机以及离线演示样例。
++
++> **重要数据范围说明：**策划案提到量子/普通物理，但当前 `../../competitions-2027/rokid/backend/` 的真实数据是政治类演示题库（31 个案例、24 道演示练习、31 条易错点）；案例也注明不是真题/教材原文。这个 Agent 因此保持科目无关，不声称物理题库已经接入。内置离线样例仅是该后端中的一条政治演示案例。替换题库前不得据此宣称多学科或量子/物理内容已可用。
++
++## 工程文件
++
++- `AGENTS.md`：三级提示、检查点升级门禁、最终答案边界、题库外诚实回应。
++- `app.json` / `app.js` / `app.wxss` / `package.json`：Agent 入口、全局配置和基础样式。
++- `pages/`：入口、三级辅导、错题/卡点页；`widgets/review-card/`：复习入口卡片。
++- `workers/session-sync.js`：只恢复/写入短期会话，不做界面绘制或网络请求。
++- `services/`：超时网络适配、离线样例、平台存储适配和纯状态机。
++- `tests/tutor-flow.test.mjs`：纯 Node 内置测试，无依赖安装。
++- `listing/submission-copy.md`：上架文案、权限/隐私声明和截图核对清单。
++
++状态机只接受 `START → L1 → 检查点 → L2 → 检查点 → L3 → 检查点`。失败、不确定或不合法事件不会升级；L3 完成后也不会输出最后判断/计算。Tutor 页通过当前后端练习题的已有接口评分；离线时只对已嵌入演示题的原始答案要点做逐字比对，并明确其不是语义评分。无可靠评分依据时不会升级。
++
++## 导入 AIUI Studio / Editor
++
++1. 在 AIUI Studio/Editor 登录你的账号，创建或打开一个当前版本的 AIUI Agent 工程。若 Studio 只支持脚手架工程，不要从普通小程序模板起步。
++2. 用当前脚手架确认它要求的 `app.json`、`app.js`、`app.wxss`、`package.json` 结构；把本目录内容导入/复制到工程根目录。**保留脚手架生成的必要字段**，再将本工程的页面、Widget、Worker 条目合并进去。
++3. 按下方“需脚手架验证的字段”逐项对齐 schema、事件绑定、权限标识和 Worker 生命周期；不要把本目录示例字段当成已通过平台校验的事实。
++4. 登录/用户身份和 Agent ID 不在源码中硬编码。创建完 Agent 后，按“Agent ID 获取步骤”从项目进度页取值并填入赛事/平台要求的字段。
++5. 先 Studio 预览和模拟按键，再在目标眼镜上走 Rokid AI App 的官方调试/安装流程。根据当前 App 版本选择实际菜单，安装后记录设备和版本结果；本仓库没有声称已经真机验证。
++
++### 需脚手架验证的字段
++
++本次无法替代当前 AIUI 工具链做 schema 检查，下面字段/行为必须在脚手架和 `aix check` 中确认：
++
++- `app.json` 的 `widgets` 对象形状，以及 `path`、`family: "1x2"`、`placement: "overlay"` 是否为当前名称。
++- `agentWorkers` 对象中的 `name`、`script`、`trigger: { "type": "open" }`、`lifetime: "foreground"` 与当前版本是否匹配；官方脚手架可能要求不同字段。
++- `window` 配置键和 `permissions: ["microphone"]` 权限 token；只保留审核实际需要的权限。
++- `.ink` 中 `<script setup>`、`bindtap`/`bindinput`、`wx:for`、`wx:if`、`input`、`wx.navigateTo`、`App(...)` 的当前支持写法。
++- `wx.speech.startRecognition()` 返回值及错误回调形状；页面已提供不可用时的文字输入提示。
++- Worker 的启动/消息/关闭钩子签名，以及 SDK 的 JS 模块加载方式；Worker 当前只实现无界面会话持久化。
++- Green 显示的字号、边距、按钮尺寸、Widget overlay 定位，必须在预览和眼镜上验证可读性与可达性。
++
++### AIX 检查、预览、打包
++
++在 AIUI 工程根目录使用官方 CLI（本次未安装 CLI，也未执行这些命令）：
++
++```sh
++aix check
++aix preview
++aix pack
++```
++
++先解决 `aix check` 报告的 schema/资源错误，再预览页面与按钮路径，最后打包。将包版本、检查结果、包文件校验值和真机验证结果记录到提交材料。不要把未执行的命令描述成已通过。
++
++### 真机安装
++
++在 Rokid AI App 关联目标眼镜并使用当前官方提供的 Agent 调试/安装入口，导入 `aix pack` 生成的包，按提示授权麦克风。实际入口名可能随 App 版本变化，以当前客户端显示为准。安装后检查启动、语音识别/拒绝权限、断网提示、检查点升级门禁、长文本换行、亮度和 `1x2` overlay；记录眼镜型号、App 版本、Agent 包版本、测试日期与结果。
++
++### Agent ID 获取步骤
++
++1. 登录 AIUI Studio/Editor，打开已创建/已导入的 Agent 项目并完成平台要求的保存/创建操作。
++2. 打开该项目的**进度页**，查找平台显示的 `Agent ID` 字段（或当前界面同义字段）。
++3. 复制该字段中平台实际分配的值，填入赛事提交页面对应位置；不要从名称、目录名或本地占位值推测 ID。
++4. 若进度页未显示该字段，先完成项目创建/保存并刷新进度页；仍没有时记录为平台卡点并联系赛事/平台支持。本项目不含账号凭证或 Agent ID。
++
++## 后端接入与数据边界
++
++1. 在后端目录按其 README 启动零依赖 Node 服务，部署到 AIUI 设备可访问的公网 HTTPS 地址；`127.0.0.1` 只对运行该服务的本机有效，眼镜不能直接访问开发机回环地址。
++2. 将 `services/api.js` 顶部的 `BASE_URL` 从 `https://<部署域名>` 换成实际服务地址。检查 TLS、跨域/平台网络策略、超时和服务日志；不要把私钥或账号 token 放进 Agent 包。
++3. Agent 依赖 `/api/search`、`/api/cases/:id/steps`、`/api/practice?caseId=...`、`/api/practice/:id/answer`、`/api/wrong`、`/api/review` 等实际契约。上线前按后端 README 核对响应字段和错误行为。
++4. 后端当前 `data/wrong.json` 是服务端共享文件，接口没有用户身份隔离。本地 `session-store` 仅保存当前设备的短期会话，不会为后端补出身份隔离；真实用户/提审前应先完成账号/用户作用域设计，或关闭涉及个人记录的云端错题能力。
++5. 离线搜索只回退到一条明确标记的政治演示案例，未知主题返回“我没把握”；离线样例评分使用演示题原始要点逐字匹配，不是语义判断。不要将样例扩大成未核验的学科内容。
++
++### 已知卡点
++
++- 当前 Agent JSON/`.ink`/Worker 字段还需当前 AIUI 脚手架核验；没有 `aix check` 结果。
++- 后端仍需公网部署并填入真实 `BASE_URL`；本地回环地址不能作为设备端服务地址。
++- 后端题库和策划案学科描述不一致：真实数据是政治演示题库，不是策划案所述物理/量子内容。
++- 后端错题文件未按用户隔离；真实用户测试前需隔离或禁用云端错题读写。
++- 登录、Agent ID、平台审核账号信息、真机测试记录与最终截图尚待项目所有者补齐。
++- AIX 检查/预览/打包、AIUI Studio 预览、Rokid AI App 安装及提审均未在本环境执行或宣称完成。
++
++## 测试
++
++使用本机 Node，无需安装依赖：
++
++```sh
++node --test
++```
++
++`npm test` 也配置为调用同一测试。测试覆盖正确升级、错误/不确定留级、跳级拒绝、题库外诚实回应和 L3 不输出最终答案。
+*** Add File: listing/submission-copy.md
++# 提审文案与材料清单（草稿）
++
++## 基本信息
++
++- **名称：** 耳边精讲
++- **Tagline：** 题库辅导，三级提示，先想一步再过检查点。
++- **分类建议：** 教育 / 学习辅导（以平台实际分类为准）
++
++## 作品介绍
++
++《耳边精讲》是一款面向 Rokid AI 眼镜的语音优先题库辅导 Agent。学生说出题目或主题后，Agent 先确认题库匹配，再以 L1 方向提示、L2 关键步骤、L3 完整推理拆解逐步引导；每一级都有检查点，答错、不确定或缺少可靠评分依据时停留在当前级。L3 仍由学生完成最后判断或计算，Agent 不直接代报最终答案。错题/卡点页面用于复现已有记录，并在离线或数据不可用时明确提示。
++
++当前工程的离线演示样例来自后端的一条**政治演示案例**，不是物理/量子题库、真题或教材原文；后端题库需部署并核验后才能描述实际覆盖范围。在线错题接口当前未实现用户身份隔离，不应面向真实多用户启用共享记录。
++
++## 权限声明
++
++- **麦克风：**仅在用户主动点击语音输入后请求，用于识别用户说出的题目/检查点回答；拒绝权限时可改用文字输入（需由当前 AIUI 控件支持性验证）。
++- **网络：**用于访问项目方部署的题库检索、逐步材料、练习判定和复习接口。服务不可用时只提供已嵌入并标明范围的单条演示样例，不联网调用第三方生成服务。
++- **不请求：**位置、相机、通讯录、支付等与辅导无关权限。
++
++## 隐私说明
++
++项目只为当前辅导会话保存必要状态到设备支持的本地存储；此工程不包含用户账号、Agent ID 或登录凭证。用户主动提交的题目/回答会发送到项目方配置的题库服务，用于检索/判定；实际服务日志与保存期限须由部署方在上线前补充并公开。当前后端错题数据保存于共享 `wrong.json`，尚无用户隔离，故真实多用户启用前必须完成隔离设计或关闭个人错题同步。不会声称数据已按账号隔离，也不应在截图中展示真实用户资料、Token 或 Agent ID。
++
++## 提交前核验
++
++- [ ] 用实际平台账号导入工程并按当前 AIUI 脚手架对齐 `app.json`、`.ink`、Worker 和权限 schema。
++- [ ] `aix check` 通过；保存检查结果。
++- [ ] `aix preview` 完整走过 Home、题目未命中、L1、错误留级、正确升级、L3 和错题页路径。
++- [ ] 后端公网 HTTPS URL、数据范围、跨域策略和用户隔离方案经实际核对；删除占位 `BASE_URL`。
++- [ ] Rokid AI App 安装真机包并测试麦克风允许/拒绝、断网、语音恢复、显示和 Widget overlay。
++- [ ] 作品说明、权限/隐私声明与实际上线行为一致；无未完成状态的夸大描述。
++- [ ] 从项目**进度页**取平台实际分配的 Agent ID，填写到赛事/平台提交字段；不在仓库写入账号信息。
++- [ ] 截图、包版本和设备验证记录已归档；确认提交包就是实际测试包。
++
++## 截图清单
++
++- [ ] Home 入口：浅色背景、Green `#40FF5E` 强调、辅导/错题入口清晰。
++- [ ] 命中案例：显示题目匹配与当前数据范围/离线样例标识。
++- [ ] 题库外回应：明确“没把握/未收录”，没有猜测性解释。
++- [ ] L1 方向提示与对应检查点。
++- [ ] 错答/不确定后停留在本级的状态，以及正确后只升一级的状态。
++- [ ] L3 完整推理框架与“最后判断/计算由学生完成”的提示。
++- [ ] 错题/卡点页的空状态或已脱敏的演示记录；不得显示其他用户数据。
++- [ ] `1x2` overlay 复习卡片的真机/预览截图；检查按钮和文本没有被裁切。
++- [ ] 全套截图不含 Agent ID、账号、个人信息、Token、深色海军蓝/蓝色背景或虚构的审核通过标记。
++
++> 当前文件是文案草稿和截图清单，不代表已通过平台审核、已安装真机、已上线或已取得 Agent ID。
+*** End Patch
+PATCH
+node --test' in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 290ms:
+Success. Updated the following files:
+A README.md
+A listing/submission-copy.md
+✔ tests/tutor-flow.test.mjs (112.290725ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 147.515731
+
+**Checking test output**
+**Running tutor-flow tests**
+codex
+The first test run passed; I’m checking individual test discovery and reviewing the project for import blockers.
+exec
+/bin/bash -lc 'node --test --test-reporter=spec tests/tutor-flow.test.mjs' in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+exec
+/bin/bash -lc "printf '%s\\n' '--- backgrounds ---'; rg -n -i 'background(-color)?:["'^;]*(navy|blue|#0[0-9a-f]{5}|#1[0-9a-f]{5})|#(00f|0000ff|00008b|001f3f)'"' app.wxss pages widgets listing README.md; printf '%s\\n' '--- file inventory ---'; rg --files | sort; printf '%s\\n' '--- diff status ---'; git status --short" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+exec
+/bin/bash -lc "node --check services/api.js && node --check services/tutor-flow.js && node --check services/session-store.js && node --check workers/session-sync.js && node --check app.js && node -e \"JSON.parse(require('node:fs').readFileSync('app.json','utf8')); JSON.parse(require('node:fs').readFileSync('package.json','utf8')); console.log('JSON files parsed')\"; command -v aix || true" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 225ms:
+--- backgrounds ---
+--- file inventory ---
+AGENTS.md
+PROMPT.md
+README.md
+app.js
+app.json
+app.wxss
+codex-run.log
+listing/submission-copy.md
+package.json
+pages/home/index.ink
+pages/mistakes/index.ink
+pages/tutor/index.ink
+services/api.js
+services/session-store.js
+services/tutor-flow.js
+tests/tutor-flow.test.mjs
+widgets/review-card/index.ink
+workers/session-sync.js
+--- diff status ---
+?? AGENTS.md
+?? PROMPT.md
+?? README.md
+?? app.js
+?? app.json
+?? app.wxss
+?? codex-run.log
+?? listing/
+?? package.json
+?? pages/
+?? services/
+?? tests/
+?? widgets/
+?? workers/
+
+ succeeded in 524ms:
+✔ tests/tutor-flow.test.mjs (299.38586ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 361.219171
+
+ succeeded in 763ms:
+JSON files parsed
+
+**Running tutor flow test**
+exec
+/bin/bash -lc "sed -n '1,220p' tests/tutor-flow.test.mjs; printf '\\n--- direct runner ---\\n'; node tests/tutor-flow.test.mjs; printf '\\n--- size / line count ---\\n'; wc -l tests/tutor-flow.test.mjs" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 48ms:
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  OUT_OF_BANK_MESSAGE,
+  createTutorFlow,
+  transitionTutorFlow,
+} from '../services/tutor-flow.js';
+
+function apply(state, event) {
+  const result = transitionTutorFlow(state, event);
+  assert.equal(result.accepted, true, result.reason);
+  return result.state;
+}
+
+test('a correct checkpoint is the only way to upgrade one hint level', () => {
+  let state = apply(createTutorFlow(), {
+    type: 'START',
+    topic: { id: 'case-1', title: 'Sample topic' },
+    found: true,
+  });
+  assert.equal(state.level, 1);
+
+  state = apply(state, { type: 'OPEN_CHECKPOINT' });
+  state = apply(state, { type: 'SUBMIT_CHECKPOINT', correct: true });
+  assert.equal(state.phase, 'hint');
+  assert.equal(state.level, 2);
+});
+
+test('an incorrect or unclear checkpoint stays at the same level', () => {
+  let state = apply(createTutorFlow(), {
+    type: 'START',
+    topic: { id: 'case-1', title: 'Sample topic' },
+    found: true,
+  });
+  state = apply(state, { type: 'OPEN_CHECKPOINT' });
+  state = apply(state, { type: 'SUBMIT_CHECKPOINT', correct: false });
+  assert.equal(state.phase, 'checkpoint');
+  assert.equal(state.level, 1);
+  assert.equal(state.checkpointStatus, 'incorrect');
+
+  state = apply(state, { type: 'SUBMIT_CHECKPOINT' });
+  assert.equal(state.level, 1);
+  assert.equal(state.checkpointStatus, 'needs-clarification');
+});
+
+test('the flow rejects skipping checkpoints or jumping straight to L3', () => {
+  const started = apply(createTutorFlow(), {
+    type: 'START',
+    topic: { id: 'case-1', title: 'Sample topic' },
+    found: true,
+  });
+  const skipped = transitionTutorFlow(started, { type: 'SUBMIT_CHECKPOINT', correct: true });
+  assert.equal(skipped.accepted, false);
+  assert.equal(skipped.state.level, 1);
+
+  const unknownJump = transitionTutorFlow(started, { type: 'JUMP_TO_L3' });
+  assert.equal(unknownJump.accepted, false);
+  assert.equal(unknownJump.state.level, 1);
+});
+
+test('out-of-bank topics return an honest response and no teaching level', () => {
+  const result = transitionTutorFlow(createTutorFlow(), {
+    type: 'START',
+    topic: null,
+    found: false,
+  });
+  assert.equal(result.accepted, true);
+  assert.equal(result.state.phase, 'out-of-bank');
+  assert.equal(result.state.level, 0);
+  assert.equal(result.state.response, OUT_OF_BANK_MESSAGE);
+  assert.equal(result.state.finalAnswerDisclosed, false);
+});
+
+test('passing all checkpoints never discloses the final answer', () => {
+  let state = apply(createTutorFlow(), {
+    type: 'START',
+    topic: { id: 'case-1', title: 'Sample topic' },
+    found: true,
+  });
+  for (let level = 1; level <= 3; level += 1) {
+    assert.equal(state.level, level);
+    state = apply(state, { type: 'OPEN_CHECKPOINT' });
+    state = apply(state, { type: 'SUBMIT_CHECKPOINT', correct: true });
+  }
+  assert.equal(state.phase, 'complete');
+  assert.equal(state.finalAnswerDisclosed, false);
+  assert.match(state.response, /自己给出最后判断或计算/);
+});
+
+--- direct runner ---
+✔ a correct checkpoint is the only way to upgrade one hint level (1.521291ms)
+✔ an incorrect or unclear checkpoint stays at the same level (0.305979ms)
+✔ the flow rejects skipping checkpoints or jumping straight to L3 (0.365558ms)
+✔ out-of-bank topics return an honest response and no teaching level (0.260901ms)
+✔ passing all checkpoints never discloses the final answer (0.522364ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12.017248
+
+--- size / line count ---
+88 tests/tutor-flow.test.mjs
+
+**Investigating test runner output**
+**Checking test output format**
+exec
+/bin/bash -lc 'node --test --test-reporter=tap' in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 134ms:
+TAP version 13
+# Subtest: tests/tutor-flow.test.mjs
+ok 1 - tests/tutor-flow.test.mjs
+  ---
+  duration_ms: 122.33812
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 148.147438
+
+**Checking nested test execution**
+**Rerunning Node test file**
+**Investigating nested test behavior**
+**Checking test output**
+**Reviewing session restart flow**
+**Checking transition handling**
+**Checking shared mistake entries**
+**Disabling shared mistake fetches**
+**Adding fetch isolation tests**
+**Checking practice-answer tests**
+**Updating user-scope API**
+**Documenting API mismatches**
+**Applying AIUI manifest patch**
+exec
+/bin/bash -lc "apply_patch <<'PATCH'
+*** Begin Patch
+*** Update File: services/api.js
+@@
+ export const BASE_URL = 'https://<部署域名>';
+ export const REQUEST_TIMEOUT_MS = 4500;
++const USER_SCOPED_WRONG_ENTRIES = false;
+@@
+ export async function getWrongEntries() {
++  if ("'!USER_SCOPED_WRONG_ENTRIES) {
++    return {
++      entries: [],
++      offline: true,
++      message: '"'错题服务尚无用户隔离，已关闭云端记录读取。',
++    };
++  }
+   try {
+     return { entries: await request('/api/wrong'), offline: false };
+   } catch {
+-    return { entries: [], offline: true };
++    return { entries: [], offline: true, message: '当前无法读取错题服务。' };
+   }
+ }
+ 
+ export async function getReview() {
++  if ("'!USER_SCOPED_WRONG_ENTRIES) {
++    return {
++      dueCount: 0,
++      review: [],
++      offline: true,
++      message: '"'错题服务尚无用户隔离，已关闭云端复习读取。',
++    };
++  }
+   try {
+     return { ...(await request('/api/review')), offline: false };
+   } catch {
+-    return { dueCount: 0, review: [], offline: true };
++    return { dueCount: 0, review: [], offline: true, message: '当前无法读取复习服务。' };
+   }
+ }
+*** Update File: pages/mistakes/index.ink
+@@
+   const [wrong, review] = await Promise.all([getWrongEntries(), getReview()]);
+   entries = wrong.entries || [];
+   status = wrong.offline
+-    ? '离线：服务端错题记录不可用；不会伪造或展示其他用户记录。'
++    ? wrong.message || '服务端错题记录不可用；不会伪造或展示其他用户记录。'
+     : "'`待复习 ${review.dueCount || 0} 条`;
+ }
+*** Update File: README.md
+@@
+-4. Agent 依赖 `/api/search`、`/api/cases/:id/steps`、`/api/practice?caseId=...`、`/api/practice/:id/answer`、`/api/wrong`、`/api/review` 等实际契约。上线前按后端 README 核对响应字段和错误行为。
+-5. 后端当前 `data/wrong.json` 是服务端共享文件，接口没有用户身份隔离。本地 `session-store` 仅保存当前设备的短期会话，不会为后端补出身份隔离；真实用户/提审前应先完成账号/用户作用域设计，或关闭涉及个人记录的云端错题能力。
++4. Agent 依赖 `/api/search`、`/api/cases/:id/steps`、`/api/practice?caseId=...`、`/api/practice/:id/answer` 等题库契约。上线前按后端 README 核对响应字段和错误行为。
++5. 后端当前 `data/wrong.json` 是服务端共享文件，接口没有用户身份隔离；因此 `services/api.js` 默认关闭 `/api/wrong` 和 `/api/review` 的云端读取。本地 `session-store` 仅保存当前设备的短期会话，不会为后端补出身份隔离；真实用户/提审前应先完成账号/用户作用域设计。
+*** End Patch
+PATCH
+node --test && node tests/tutor-flow.test.mjs && node --check services/api.js && node --check services/tutor-flow.js && node --check services/session-store.js && node --check workers/session-sync.js' in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 677ms:
+Failed to find expected lines in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian/README.md:
+4. Agent 依赖 `/api/search`、`/api/cases/:id/steps`、`/api/practice?caseId=...`、`/api/practice/:id/answer`、`/api/wrong`、`/api/review` 等实际契约。上线前按后端 README 核对响应字段和错误行为。
+5. 后端当前 `data/wrong.json` 是服务端共享文件，接口没有用户身份隔离。本地 `session-store` 仅保存当前设备的短期会话，不会为后端补出身份隔离；真实用户/提审前应先完成账号/用户作用域设计，或关闭涉及个人记录的云端错题能力。
+✔ tests/tutor-flow.test.mjs (116.075269ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144.946559
+✔ a correct checkpoint is the only way to upgrade one hint level (1.333229ms)
+✔ an incorrect or unclear checkpoint stays at the same level (0.255062ms)
+✔ the flow rejects skipping checkpoints or jumping straight to L3 (0.228353ms)
+✔ out-of-bank topics return an honest response and no teaching level (0.152449ms)
+✔ passing all checkpoints never discloses the final answer (0.375673ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11.492902
+
+**Checking README lines**
+exec
+/bin/bash -lc "rg -n -C 2 'USER_SCOPED|getWrongEntries|getReview|status = wrong|Agent 依赖|data/wrong' services/api.js pages/mistakes/index.ink README.md" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 0ms:
+services/api.js-1-export const BASE_URL = 'https://<部署域名>';
+services/api.js-2-export const REQUEST_TIMEOUT_MS = 4500;
+services/api.js:3:const USER_SCOPED_WRONG_ENTRIES = false;
+services/api.js-4-
+services/api.js-5-export const OFFLINE_SAMPLE_CASES = Object.freeze([
+--
+services/api.js-175-}
+services/api.js-176-
+services/api.js:177:export async function getWrongEntries() {
+services/api.js:178:  if (!USER_SCOPED_WRONG_ENTRIES) {
+services/api.js-179-    return {
+services/api.js-180-      entries: [],
+--
+services/api.js-190-}
+services/api.js-191-
+services/api.js:192:export async function getReview() {
+services/api.js:193:  if (!USER_SCOPED_WRONG_ENTRIES) {
+services/api.js-194-    return {
+services/api.js-195-      dueCount: 0,
+--
+README.md-64-1. 在后端目录按其 README 启动零依赖 Node 服务，部署到 AIUI 设备可访问的公网 HTTPS 地址；`127.0.0.1` 只对运行该服务的本机有效，眼镜不能直接访问开发机回环地址。
+README.md-65-2. 将 `services/api.js` 顶部的 `BASE_URL` 从 `https://<部署域名>` 换成实际服务地址。检查 TLS、跨域/平台网络策略、超时和服务日志；不要把私钥或账号 token 放进 Agent 包。
+README.md:66:3. Agent 依赖 `/api/search`、`/api/cases/:id/steps`、`/api/practice?caseId=...`、`/api/practice/:id/answer`、`/api/wrong`、`/api/review` 等实际契约。上线前按后端 README 核对响应字段和错误行为。
+README.md:67:4. 后端当前 `data/wrong.json` 是服务端共享文件，接口没有用户身份隔离。本地 `session-store` 仅保存当前设备的短期会话，不会为后端补出身份隔离；真实用户/提审前应先完成账号/用户作用域设计，或关闭涉及个人记录的云端错题能力。
+README.md-68-5. 离线搜索只回退到一条明确标记的政治演示案例，未知主题返回“我没把握”；离线样例评分使用演示题原始要点逐字匹配，不是语义判断。不要将样例扩大成未核验的学科内容。
+README.md-69-
+--
+pages/mistakes/index.ink-1-<script setup>
+pages/mistakes/index.ink:2:import { getReview, getWrongEntries } from '../../services/api.js';
+pages/mistakes/index.ink-3-
+pages/mistakes/index.ink-4-let entries = [];
+--
+pages/mistakes/index.ink-6-
+pages/mistakes/index.ink-7-async function refreshMistakes() {
+pages/mistakes/index.ink:8:  const [wrong, review] = await Promise.all([getWrongEntries(), getReview()]);
+pages/mistakes/index.ink-9-  entries = wrong.entries || [];
+pages/mistakes/index.ink:10:  status = wrong.offline
+pages/mistakes/index.ink-11-    ? wrong.message || '服务端错题记录不可用；不会伪造或展示其他用户记录。'
+pages/mistakes/index.ink-12-    : `待复习 ${review.dueCount || 0} 条`;
+
+**Patching README after updates**
+**Patching README content**
+exec
+/bin/bash -lc "apply_patch <<'PATCH'
+*** Begin Patch
+*** Update File: README.md
+@@
+-3. Agent 依赖 "'`/api/search`、`/api/cases/:id/steps`、`/api/practice?caseId=...`、`/api/practice/:id/answer`、`/api/wrong`、`/api/review` 等实际契约。上线前按后端 README 核对响应字段和错误行为。
+-4. 后端当前 `data/wrong.json` 是服务端共享文件，接口没有用户身份隔离。本地 `session-store` 仅保存当前设备的短期会话，不会为后端补出身份隔离；真实用户/提审前应先完成账号/用户作用域设计，或关闭涉及个人记录的云端错题能力。
++3. Agent 依赖 `/api/search`、`/api/cases/:id/steps`、`/api/practice?caseId=...`、`/api/practice/:id/answer` 等题库契约。上线前按后端 README 核对响应字段和错误行为。
++4. 后端当前 `data/wrong.json` 是服务端共享文件，接口没有用户身份隔离；因此 `services/api.js` 默认关闭 `/api/wrong` 和 `/api/review` 的云端读取。本地 `session-store` 仅保存当前设备的短期会话，不会为后端补出身份隔离；真实用户/提审前应先完成账号/用户作用域设计。
+*** End Patch
+PATCH
+node --check services/api.js && node --check services/tutor-flow.js && node --check services/session-store.js && node --check workers/session-sync.js && node -e "JSON.parse(require('"'node:fs').readFileSync('app.json','utf8')); JSON.parse(require('node:fs').readFileSync('package.json','utf8')); console.log('JSON files parsed')\"" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 354ms:
+Success. Updated the following files:
+M README.md
+JSON files parsed
+
+**Inspecting services/api.js**
+**Checking API fallback behavior**
+**Reviewing app.json worker setup**
+**Verifying Ink syntax support**
+**Checking README and files**
+**Checking API file tests**
+**Investigating test discovery**
+**Checking test runner output**
+**Checking test isolation**
+**Adding API tests**
+**Adding comments**
+codex
+I caught a privacy edge: shared backend mistakes must stay hidden; I’ve disabled that read and am testing offline paths.
+exec
+/bin/bash -lc "apply_patch <<'PATCH'
+*** Begin Patch
+*** Add File: tests/api.test.mjs
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {
++  checkPracticeAnswer,
++  getReview,
++  getWrongEntries,
++  searchTopic,
++} from '../services/api.js';
++
++test('offline fallback identifies only the embedded, explicitly scoped demo case', async () => {
++  const match = await searchTopic('矛盾普遍性');
++  assert.equal(match.found, true);
++  assert.equal(match.offline, true);
++  assert.equal(match.match.id, 'pol-contradiction');
++  assert.equal(match.match.subject, '政治');
++
++  const unknown = await searchTopic('量子力学');
++  assert.equal(unknown.found, false);
++  assert.match(unknown.message, /没把握/);
++});
++
++test('offline grading requires every exact sample rubric point', async () => {
++  const incomplete = await checkPracticeAnswer('practice-pol-contradiction', '我还没完成推理。');
++  assert.equal(incomplete.correct, false);
++
++  const complete = await checkPracticeAnswer(
++    'practice-pol-contradiction',
++    '矛盾普遍性指矛盾存在于一切事物中并贯穿发展过程始终。矛盾特殊性指不同事物以及同一事物不同发展阶段的矛盾各有特点。普遍性寓于特殊性之中并通过特殊性表现，特殊性也离不开普遍性。方法论上要坚持具体问题具体分析。',
++  );
++  assert.equal(complete.correct, true);
++  assert.match(complete.gradingNote, /不是语义判分/);
++});
++
++test('unscoped shared wrong records are not fetched or displayed', async () => {
++  const wrong = await getWrongEntries();
++  const review = await getReview();
++  assert.deepEqual(wrong.entries, []);
++  assert.equal(wrong.offline, true);
++  assert.deepEqual(review.review, []);
++  assert.equal(review.dueCount, 0);
++});
+*** End Patch
+PATCH
+node --test && node tests/tutor-flow.test.mjs && node tests/api.test.mjs && node --check services/api.js && node --check services/tutor-flow.js && node --check services/session-store.js && node --check workers/session-sync.js && node -e \"JSON.parse(require('node:fs').readFileSync('app.json','utf8')); JSON.parse(require('node:fs').readFileSync('package.json','utf8')); console.log('JSON files parsed')\"" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 989ms:
+Success. Updated the following files:
+A tests/api.test.mjs
+✔ tests/api.test.mjs (186.990578ms)
+✔ tests/tutor-flow.test.mjs (181.104523ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 248.733012
+✔ a correct checkpoint is the only way to upgrade one hint level (1.303865ms)
+✔ an incorrect or unclear checkpoint stays at the same level (0.248683ms)
+✔ the flow rejects skipping checkpoints or jumping straight to L3 (0.211737ms)
+✔ out-of-bank topics return an honest response and no teaching level (0.186099ms)
+✔ passing all checkpoints never discloses the final answer (0.372188ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11.350478
+✔ offline fallback identifies only the embedded, explicitly scoped demo case (1.592177ms)
+✔ offline grading requires every exact sample rubric point (0.387381ms)
+✔ unscoped shared wrong records are not fetched or displayed (1.085337ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10.795897
+JSON files parsed
+
+**Checking test coverage**
+**Reviewing stage validation**
+**Designing cumulative grading**
+**Checking stage-content mapping**
+**Designing checkpoint grading**
+**Refining checkpoint prompts**
+**Designing stage classifier**
+**Planning practice prompt display**
+**Building staged validation**
+**Mapping answer point stages**
+**Checking answer matches**
+**Preparing point-match data**
+**Designing checkpoint grading**
+**Validating point thresholds**
+**Checking answer writeback**
+**Disabling remote answer posts**
+**Gating answer submissions**
+**Checking local sample**
+**Updating local sample fallback**
+**Preparing test API patch**
+**Updating offline grading API**
+**Implementing checkpoint pass**
+exec
+/bin/bash -lc "apply_patch <<'PATCH'
+*** Begin Patch
+*** Update File: services/api.js
+@@
+ export async function checkPracticeAnswer(questionId, answer) {
++  if ("'!USER_SCOPED_WRONG_ENTRIES) {
++    if (questionId === OFFLINE_PRACTICE.id && typeof answer === '"'string') {
++      const pointMatches = OFFLINE_PRACTICE.expectedPoints.map((point) => ({
++        point,
++        matched: answer.includes(point),
++      }));
++      const matchedPoints = pointMatches.filter((item) => item.matched).length;
++      return {
++        correct: matchedPoints === pointMatches.length,
++        matchedPoints,
++        totalPoints: pointMatches.length,
++        pointMatches,
++        offline: true,
++        gradingNote: '本地演示题按原始要点逐字比对；不是语义判分，未发送用户回答到共享服务。',
++      };
++    }
++    return {
++      correct: false,
++      offline: true,
++      gradingNote: '服务端回答判定可能写入共享错题文件；完成用户隔离前不会发送回答，不能判定为正确。',
++    };
++  }
+   try {
+     return { ...(await request("'`/api/practice/${encodeURIComponent(questionId)}/answer`, {
+       method: '"'POST',
+@@
+   } catch {
+     if (questionId "'!== OFFLINE_PRACTICE.id || typeof answer !== '"'string') {
+       return { correct: false, offline: true, gradingNote: '没有离线评分依据，不能判定为正确。' };
+     }
+-    const matchedPoints = OFFLINE_PRACTICE.expectedPoints.filter((point) => answer.includes(point)).length;
++    const pointMatches = OFFLINE_PRACTICE.expectedPoints.map((point) => ({
++      point,
++      matched: answer.includes(point),
++    }));
++    const matchedPoints = pointMatches.filter((item) => item.matched).length;
+     return {
+-      correct: matchedPoints === OFFLINE_PRACTICE.expectedPoints.length,
++      correct: matchedPoints === pointMatches.length,
+       matchedPoints,
+-      totalPoints: OFFLINE_PRACTICE.expectedPoints.length,
++      totalPoints: pointMatches.length,
++      pointMatches,
+       offline: true,
+       gradingNote: '离线样例按演示题库的逐字要点比对；不是语义判分。',
+     };
+   }
+ }
++
++export function isCheckpointCorrect(result, level) {
++  if ("'!result || !Number.isInteger(level) || level < 1 || level > 3) return false;
++  if (!Array.isArray(result.pointMatches) || result.pointMatches.length === 0) {
++    return result.correct === true;
++  }
++  const requiredPoints = Math.ceil(result.pointMatches.length * level / 3);
++  return result.pointMatches.slice(0, requiredPoints).every((point) => point.matched === true);
++}
+*** Update File: pages/tutor/index.ink
+@@
+-import { checkPracticeAnswer, getPracticeForCase, searchTopic } from '"'../../services/api.js';
++import {
++  checkPracticeAnswer,
++  getPracticeForCase,
++  isCheckpointCorrect,
++  searchTopic,
++} from '../../services/api.js';
+@@
+   if (practiceId) {
+     const result = await checkPracticeAnswer(practiceId, answerText);
+     offlineNotice = result.offline ? result.gradingNote : '';
+-    updateFlow({ type: 'SUBMIT_CHECKPOINT', correct: result.correct === true });
+-    if (result.correct "'!== true && result.offline) feedback = result.gradingNote;
++    const checkpointCorrect = isCheckpointCorrect(result, flow.level);
++    updateFlow({ type: '"'SUBMIT_CHECKPOINT', correct: checkpointCorrect });
++    if ("'!checkpointCorrect && result.offline) feedback = result.gradingNote;
+     return;
+   }
+*** Update File: tests/api.test.mjs
+@@
+   checkPracticeAnswer,
+   getReview,
+   getWrongEntries,
++  isCheckpointCorrect,
+   searchTopic,
+ } from '"'../services/api.js';
+@@
+ test('offline grading requires every exact sample rubric point', async () => {
+   const incomplete = await checkPracticeAnswer('practice-pol-contradiction', '我还没完成推理。');
+   assert.equal(incomplete.correct, false);
++  assert.equal(isCheckpointCorrect(incomplete, 1), false);
++
++  const firstCheckpoint = await checkPracticeAnswer(
++    'practice-pol-contradiction',
++    '矛盾普遍性指矛盾存在于一切事物中并贯穿发展过程始终。矛盾特殊性指不同事物以及同一事物不同发展阶段的矛盾各有特点。',
++  );
++  assert.equal(firstCheckpoint.correct, false);
++  assert.equal(isCheckpointCorrect(firstCheckpoint, 1), true);
++  assert.equal(isCheckpointCorrect(firstCheckpoint, 2), false);
+ 
+   const complete = await checkPracticeAnswer(
+@@
+   );
+   assert.equal(complete.correct, true);
++  assert.equal(isCheckpointCorrect(complete, 3), true);
+   assert.match(complete.gradingNote, /不是语义判分/);
+ });
++
++test('answers for non-isolated remote questions are never submitted', async () => {
++  const result = await checkPracticeAnswer('some-remote-practice', 'student answer');
++  assert.equal(result.correct, false);
++  assert.match(result.gradingNote, /不会发送回答/);
++  assert.equal(isCheckpointCorrect(result, 1), false);
++});
+*** Update File: README.md
+@@
+-状态机只接受 "'`START → L1 → 检查点 → L2 → 检查点 → L3 → 检查点`。失败、不确定或不合法事件不会升级；L3 完成后也不会输出最后判断/计算。Tutor 页通过当前后端练习题的已有接口评分；离线时只对已嵌入演示题的原始答案要点做逐字比对，并明确其不是语义评分。无可靠评分依据时不会升级。
++状态机只接受 `START → L1 → 检查点 → L2 → 检查点 → L3 → 检查点`。失败、不确定或不合法事件不会升级；L3 完成后也不会输出最后判断/计算。由于后端练习回答接口会写入共享错题文件，当前未做用户隔离时不会向该接口发送用户答案。只有内置演示题使用本地原始 rubric 做逐字分阶段比对（不是语义评分）；其他远端题在提供安全隔离评分前不会升级。
+@@
+-4. 后端当前 `data/wrong.json` 是服务端共享文件，接口没有用户身份隔离；因此 `services/api.js` 默认关闭 `/api/wrong` 和 `/api/review` 的云端读取。本地 `session-store` 仅保存当前设备的短期会话，不会为后端补出身份隔离；真实用户/提审前应先完成账号/用户作用域设计。
+-5. 离线搜索只回退到一条明确标记的政治演示案例，未知主题返回“我没把握”；离线样例评分使用演示题原始要点逐字匹配，不是语义判断。不要将样例扩大成未核验的学科内容。
++4. 后端当前 `data/wrong.json` 是服务端共享文件，接口没有用户身份隔离；因此 `services/api.js` 默认关闭 `/api/wrong`、`/api/review` 的云端读取，并阻止向可能写入共享错题记录的练习批改接口发送用户答案。本地 `session-store` 仅保存当前设备的短期会话，不会为后端补出身份隔离；真实用户/提审前应先完成账号/用户作用域设计。
++5. 离线搜索只回退到一条明确标记的政治演示案例，未知主题返回“我没把握”；离线样例评分使用演示题原始要点逐字匹配，不是语义判断。不要将样例扩大成未核验的学科内容。
+*** Update File: listing/submission-copy.md
+@@
+-- **网络：**用于访问项目方部署的题库检索、逐步材料、练习判定和复习接口。服务不可用时只提供已嵌入并标明范围的单条演示样例，不联网调用第三方生成服务。
++- **网络：**用于访问项目方部署的题库检索和逐步材料接口。只有完成用户隔离后才可发送练习回答/读取个人错题；当前版本关闭这些共享数据接口。服务不可用时只提供已嵌入并标明范围的单条演示样例，不联网调用第三方生成服务。
+@@
+-项目只为当前辅导会话保存必要状态到设备支持的本地存储；此工程不包含用户账号、Agent ID 或登录凭证。用户主动提交的题目/回答会发送到项目方配置的题库服务，用于检索/判定；实际服务日志与保存期限须由部署方在上线前补充并公开。当前后端错题数据保存于共享 `wrong.json`，尚无用户隔离，故真实多用户启用前必须完成隔离设计或关闭个人错题同步。不会声称数据已按账号隔离，也不应在截图中展示真实用户资料、Token 或 Agent ID。
++项目只为当前辅导会话保存必要状态到设备支持的本地存储；此工程不包含用户账号、Agent ID 或登录凭证。用户主动提交的题目主题会发送到项目方配置的题库服务用于检索；实际服务日志与保存期限须由部署方在上线前补充并公开。当前后端错题数据保存于共享 `wrong.json`，练习批改接口也会写共享错题记录；本工程在完成用户隔离前关闭相关记录读取和回答提交。不会声称数据已按账号隔离，也不应在截图中展示真实用户资料、Token 或 Agent ID。
+*** End Patch
+PATCH
+node --check services/api.js' in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 66ms:
+Success. Updated the following files:
+M services/api.js
+M pages/tutor/index.ink
+M tests/api.test.mjs
+M README.md
+M listing/submission-copy.md
+
+**Adding staged README explanation**
+**Running API checks**
+**Reviewing BASE_URL setup**
+**Running Node tests**
+**Checking git diff**
+**Checking api.js correctness**
+codex
+The offline gate now grades each rubric stage without sending answers to shared storage; I’m running final checks.
+exec
+/bin/bash -lc "printf '%s\\n' '--- color/background scan ---'; rg -n -i 'background(-color)?:' app.wxss pages widgets; printf '%s\\n' '--- AIX availability ---'; if command -v aix >/dev/null 2>&1; then aix --version; else echo 'aix CLI not installed'; fi; printf '%s\\n' '--- workspace status ---'; git status --short; printf '%s\\n' '--- key files and headings ---'; rg -n '"'^#|''^##|''^###|BASE_URL|USER_SCOPED_WRONG_ENTRIES|export function (createTutorFlow|transitionTutorFlow|isCheckpointCorrect)'"' AGENTS.md README.md listing/submission-copy.md services/api.js services/tutor-flow.js tests/*.mjs" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+exec
+/bin/bash -lc "node --test && node --check services/api.js && node --check services/tutor-flow.js && node --check services/session-store.js && node --check workers/session-sync.js && node -e \"JSON.parse(require('node:fs').readFileSync('app.json','utf8')); JSON.parse(require('node:fs').readFileSync('package.json','utf8')); console.log('JSON files parsed')\"" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 146ms:
+--- color/background scan ---
+app.wxss:2:  background: #f4fff4;
+app.wxss:24:  background: #ffffff;
+app.wxss:37:  background: #40ff5e;
+widgets/review-card/index.ink:19:.review-card { background: #f4fff4; border: 2px solid #40ff5e; border-radius: 14px; color: #142014; padding: 14px; }
+widgets/review-card/index.ink:22:button { background: #40ff5e; border: 2px solid #147a25; border-radius: 10px; color: #102010; margin-top: 10px; min-height: 40px; }
+pages/mistakes/index.ink:36:.page-shell { background: #f4fff4; color: #142014; }
+pages/mistakes/index.ink:37:.card { background: #fff; border: 2px solid #40ff5e; border-radius: 14px; margin: 14px; padding: 16px; }
+pages/mistakes/index.ink:41:button { background: #40ff5e; border: 2px solid #147a25; border-radius: 12px; color: #102010; margin-top: 12px; min-height: 44px; }
+pages/home/index.ink:25:.page-shell { background: #f4fff4; color: #142014; }
+pages/home/index.ink:26:.card { background: #fff; border: 2px solid #40ff5e; border-radius: 14px; margin: 16px; padding: 18px; }
+pages/home/index.ink:30:button { background: #40ff5e; border: 2px solid #147a25; border-radius: 12px; color: #102010; margin-top: 12px; min-height: 44px; }
+pages/tutor/index.ink:113:.page-shell { background: #f4fff4; color: #142014; }
+pages/tutor/index.ink:114:.card { background: #fff; border: 2px solid #40ff5e; border-radius: 14px; margin: 14px; padding: 16px; }
+pages/tutor/index.ink:118:input { background: #f4fff4; border: 1px solid #147a25; border-radius: 8px; margin-top: 12px; padding: 10px; }
+pages/tutor/index.ink:119:button { background: #40ff5e; border: 2px solid #147a25; border-radius: 12px; color: #102010; margin-top: 10px; min-height: 44px; }
+--- AIX availability ---
+aix CLI not installed
+--- workspace status ---
+?? AGENTS.md
+?? PROMPT.md
+?? README.md
+?? app.js
+?? app.json
+?? app.wxss
+?? codex-run.log
+?? listing/
+?? package.json
+?? pages/
+?? services/
+?? tests/
+?? widgets/
+?? workers/
+--- key files and headings ---
+services/tutor-flow.js:15:export function createTutorFlow() {
+services/tutor-flow.js:30:export function transitionTutorFlow(state, event) {
+AGENTS.md:1:# 《耳边精讲》Agent 行为约束
+AGENTS.md:3:## 身份与范围
+AGENTS.md:7:## 教学流程
+AGENTS.md:15:## 诚实与安全边界
+AGENTS.md:22:## 表达与显示
+listing/submission-copy.md:1:# 提审文案与材料清单（草稿）
+listing/submission-copy.md:3:## 基本信息
+listing/submission-copy.md:9:## 作品介绍
+listing/submission-copy.md:15:## 权限声明
+listing/submission-copy.md:21:## 隐私说明
+listing/submission-copy.md:25:## 提交前核验
+listing/submission-copy.md:30:- [ ] 后端公网 HTTPS URL、数据范围、跨域策略和用户隔离方案经实际核对；删除占位 `BASE_URL`。
+listing/submission-copy.md:36:## 截图清单
+README.md:1:# 《耳边精讲》AIUI Agent
+README.md:7:## 工程文件
+README.md:19:## 导入 AIUI Studio / Editor
+README.md:27:### 需脚手架验证的字段
+README.md:39:### AIX 检查、预览、打包
+README.md:51:### 真机安装
+README.md:55:### Agent ID 获取步骤
+README.md:62:## 后端接入与数据边界
+README.md:65:2. 将 `services/api.js` 顶部的 `BASE_URL` 从 `https://<部署域名>` 换成实际服务地址。检查 TLS、跨域/平台网络策略、超时和服务日志；不要把私钥或账号 token 放进 Agent 包。
+README.md:70:### 已知卡点
+README.md:73:- 后端仍需公网部署并填入真实 `BASE_URL`；本地回环地址不能作为设备端服务地址。
+README.md:79:## 测试
+services/api.js:1:export const BASE_URL = 'https://<部署域名>';
+services/api.js:3:const USER_SCOPED_WRONG_ENTRIES = false;
+services/api.js:33:  return BASE_URL && !BASE_URL.includes('<') ? BASE_URL.replace(/\/$/, '') : null;
+services/api.js:39:    throw new Error('API_BASE_URL_UNCONFIGURED');
+services/api.js:157:  if (!USER_SCOPED_WRONG_ENTRIES) {
+services/api.js:204:export function isCheckpointCorrect(result, level) {
+services/api.js:214:  if (!USER_SCOPED_WRONG_ENTRIES) {
+services/api.js:229:  if (!USER_SCOPED_WRONG_ENTRIES) {
+
+ succeeded in 910ms:
+✔ tests/api.test.mjs (280.326072ms)
+✔ tests/tutor-flow.test.mjs (266.286341ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 385.20934
+JSON files parsed
+
+**Updating README backend note**
+**Checking speech API behavior**
+**Reviewing offline answer storage**
+**Adding the API mention**
+exec
+/bin/bash -lc "apply_patch <<'PATCH'
+*** Begin Patch
+*** Update File: README.md
+@@
+-> **重要数据范围说明：**策划案提到量子/普通物理，但当前 "'`../../competitions-2027/rokid/backend/` 的真实数据是政治类演示题库（31 个案例、24 道演示练习、31 条易错点）；案例也注明不是真题/教材原文。这个 Agent 因此保持科目无关，不声称物理题库已经接入。内置离线样例仅是该后端中的一条政治演示案例。替换题库前不得据此宣称多学科或量子/物理内容已可用。
++> **重要数据范围说明：**策划案提到量子/普通物理，但当前 `../../competitions-2027/rokid/backend/` 的真实数据是政治类演示题库（13 个 API、31 个案例、24 道演示练习、31 条易错点）；案例也注明不是真题/教材原文。这个 Agent 因此保持科目无关，不声称物理题库已经接入。内置离线样例仅是该后端中的一条政治演示案例。替换题库前不得据此宣称多学科或量子/物理内容已可用。
+*** End Patch
+PATCH
+node --test && printf '"'\\n--- source references ---\\n' && nl -ba AGENTS.md | sed -n '1,30p' && nl -ba app.json | sed -n '1,60p' && nl -ba services/api.js | sed -n '1,12p;150,245p' && nl -ba services/tutor-flow.js | sed -n '1,135p' && nl -ba README.md | sed -n '1,90p' && nl -ba listing/submission-copy.md | sed -n '1,60p'" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 338ms:
+Success. Updated the following files:
+M README.md
+✔ tests/api.test.mjs (201.130519ms)
+✔ tests/tutor-flow.test.mjs (199.77101ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 249.473943
+
+--- source references ---
+     1	# 《耳边精讲》Agent 行为约束
+     2	
+     3	## 身份与范围
+     4	
+     5	你是《耳边精讲》，一个**题库辅导**智能体。科目和题库内容以当前接入且已核验的数据为准；不要把本项目描述成某一学科的题库，也不要把演示数据说成真题或教材原文。
+     6	
+     7	## 教学流程
+     8	
+     9	1. 先确认题目匹配结果和学生卡点；识别不清时先复述、澄清，不得写入错误题目状态。
+    10	2. 提示严格分三级：L1 只给方向，L2 给关键关系/步骤，L3 按条件、依据、推理、自检完整拆解。
+    11	3. 每一级提示后都必须经过对应检查点。仅当当前检查点已被可靠判定为正确时才升级；答错、未答、含糊、超时或服务不可用均留在当前级并澄清。
+    12	4. 页面状态机是升级的最终门禁。语音指令、模型建议、恢复数据或页面按钮都不能直接跳过检查点或越级到 L3。
+    13	5. L3 仍不得替学生完成最后判断、计算或作答。不得直接报最终答案、答案选项、最终数值或可直接提交的结论；让学生亲自完成最后一步。
+    14	
+    15	## 诚实与安全边界
+    16	
+    17	- 题库未命中、条件不足、网络失败或无法验证时，明确说“我没把握/当前题库未收录”，请求补充题干或等待恢复；不得猜测、伪造来源或把离线样例当成完整学科覆盖。
+    18	- 只引用当前接口或本地样例中明确存在的内容。后端演示题库实际含政治类材料；在题库换成经核验内容前，不宣称物理/量子题库已接入。
+    19	- 区分“用户自检通过”和“服务批改通过”；没有可靠判定依据时不得声称智能批改正确。
+    20	- 网络或存储失败不算答对；不把失败结果写成掌握，不泄露其他用户的学习记录。
+    21	
+    22	## 表达与显示
+    23	
+    24	- 语音用短句、一次一个问题；显示只放当前题目、当前级提示、检查点和必要状态。
+    25	- 使用浅色背景和 Rokid Green `#40FF5E` 作为强调色；不得使用深海军蓝/蓝色背景，也不得仅靠颜色传递状态。
+     1	{
+     2	  "pages": [
+     3	    "pages/home/index",
+     4	    "pages/tutor/index",
+     5	    "pages/mistakes/index"
+     6	  ],
+     7	  "widgets": [
+     8	    {
+     9	      "path": "widgets/review-card/index",
+    10	      "family": "1x2",
+    11	      "placement": "overlay"
+    12	    }
+    13	  ],
+    14	  "agentWorkers": [
+    15	    {
+    16	      "name": "session-sync",
+    17	      "script": "workers/session-sync.js",
+    18	      "trigger": {
+    19	        "type": "open"
+    20	      },
+    21	      "lifetime": "foreground"
+    22	    }
+    23	  ],
+    24	  "window": {
+    25	    "navigationBarTitleText": "耳边精讲",
+    26	    "navigationBarBackgroundColor": "#F4FFF4",
+    27	    "navigationBarTextStyle": "black",
+    28	    "backgroundColor": "#F4FFF4"
+    29	  },
+    30	  "permissions": [
+    31	    "microphone"
+    32	  ]
+    33	}
+     1	export const BASE_URL = 'https://<部署域名>';
+     2	export const REQUEST_TIMEOUT_MS = 4500;
+     3	const USER_SCOPED_WRONG_ENTRIES = false;
+     4	
+     5	export const OFFLINE_SAMPLE_CASES = Object.freeze([
+     6	  Object.freeze({
+     7	    id: 'pol-contradiction',
+     8	    title: '矛盾的普遍性与特殊性',
+     9	    topic: '政治 · 唯物辩证法',
+    10	    subject: '政治',
+    11	    chapter: '马原',
+    12	    type: '材料',
+   150	      questions: [{ id: OFFLINE_PRACTICE.id, stem: OFFLINE_PRACTICE.stem }],
+   151	      offline: true,
+   152	    };
+   153	  }
+   154	}
+   155	
+   156	export async function checkPracticeAnswer(questionId, answer) {
+   157	  if (!USER_SCOPED_WRONG_ENTRIES) {
+   158	    if (questionId === OFFLINE_PRACTICE.id && typeof answer === 'string') {
+   159	      const pointMatches = OFFLINE_PRACTICE.expectedPoints.map((point) => ({
+   160	        point,
+   161	        matched: answer.includes(point),
+   162	      }));
+   163	      const matchedPoints = pointMatches.filter((item) => item.matched).length;
+   164	      return {
+   165	        correct: matchedPoints === pointMatches.length,
+   166	        matchedPoints,
+   167	        totalPoints: pointMatches.length,
+   168	        pointMatches,
+   169	        offline: true,
+   170	        gradingNote: '本地演示题按原始要点逐字比对；不是语义判分，未发送用户回答到共享服务。',
+   171	      };
+   172	    }
+   173	    return {
+   174	      correct: false,
+   175	      offline: true,
+   176	      gradingNote: '服务端回答判定可能写入共享错题文件；完成用户隔离前不会发送回答，不能判定为正确。',
+   177	    };
+   178	  }
+   179	  try {
+   180	    return { ...(await request(`/api/practice/${encodeURIComponent(questionId)}/answer`, {
+   181	      method: 'POST',
+   182	      body: { answer },
+   183	    })), offline: false };
+   184	  } catch {
+   185	    if (questionId !== OFFLINE_PRACTICE.id || typeof answer !== 'string') {
+   186	      return { correct: false, offline: true, gradingNote: '没有离线评分依据，不能判定为正确。' };
+   187	    }
+   188	    const pointMatches = OFFLINE_PRACTICE.expectedPoints.map((point) => ({
+   189	      point,
+   190	      matched: answer.includes(point),
+   191	    }));
+   192	    const matchedPoints = pointMatches.filter((item) => item.matched).length;
+   193	    return {
+   194	      correct: matchedPoints === pointMatches.length,
+   195	      matchedPoints,
+   196	      totalPoints: pointMatches.length,
+   197	      pointMatches,
+   198	      offline: true,
+   199	      gradingNote: '离线样例按演示题库的逐字要点比对；不是语义判分。',
+   200	    };
+   201	  }
+   202	}
+   203	
+   204	export function isCheckpointCorrect(result, level) {
+   205	  if (!result || !Number.isInteger(level) || level < 1 || level > 3) return false;
+   206	  if (!Array.isArray(result.pointMatches) || result.pointMatches.length === 0) {
+   207	    return result.correct === true;
+   208	  }
+   209	  const requiredPoints = Math.ceil(result.pointMatches.length * level / 3);
+   210	  return result.pointMatches.slice(0, requiredPoints).every((point) => point.matched === true);
+   211	}
+   212	
+   213	export async function getWrongEntries() {
+   214	  if (!USER_SCOPED_WRONG_ENTRIES) {
+   215	    return {
+   216	      entries: [],
+   217	      offline: true,
+   218	      message: '错题服务尚无用户隔离，已关闭云端记录读取。',
+   219	    };
+   220	  }
+   221	  try {
+   222	    return { entries: await request('/api/wrong'), offline: false };
+   223	  } catch {
+   224	    return { entries: [], offline: true, message: '当前无法读取错题服务。' };
+   225	  }
+   226	}
+   227	
+   228	export async function getReview() {
+   229	  if (!USER_SCOPED_WRONG_ENTRIES) {
+   230	    return {
+   231	      dueCount: 0,
+   232	      review: [],
+   233	      offline: true,
+   234	      message: '错题服务尚无用户隔离，已关闭云端复习读取。',
+   235	    };
+   236	  }
+   237	  try {
+   238	    return { ...(await request('/api/review')), offline: false };
+   239	  } catch {
+   240	    return { dueCount: 0, review: [], offline: true, message: '当前无法读取复习服务。' };
+   241	  }
+   242	}
+     1	export const OUT_OF_BANK_MESSAGE = '当前题库没有可靠匹配，我没把握讲解这道题。请补充题干或条件，或稍后连接已核验的题库再试。';
+     2	
+     3	export const LEVEL_PROMPTS = Object.freeze({
+     4	  1: '方向提示：先识别题目给出的条件和要求，不急着下结论。',
+     5	  2: '关键步骤：列出你准备使用的关系或依据，并说明它为什么适用。',
+     6	  3: '完整拆解：按“条件 → 依据 → 推理 → 自检”复核过程；最后的判断或计算由你自己完成。',
+     7	});
+     8	
+     9	export const CHECKPOINT_PROMPTS = Object.freeze({
+    10	  1: '检查点：你能复述题目条件与目标吗？',
+    11	  2: '检查点：你能说明所选依据如何连接条件与目标吗？',
+    12	  3: '最后自检：你的推理是否符合题目条件？请亲自完成最后判断或计算。',
+    13	});
+    14	
+    15	export function createTutorFlow() {
+    16	  return {
+    17	    phase: 'idle',
+    18	    level: 0,
+    19	    topic: null,
+    20	    checkpointStatus: 'not-started',
+    21	    response: '请先说出题目或主题。',
+    22	    finalAnswerDisclosed: false,
+    23	  };
+    24	}
+    25	
+    26	function reject(state, reason) {
+    27	  return { accepted: false, reason, state };
+    28	}
+    29	
+    30	export function transitionTutorFlow(state, event) {
+    31	  if (!state || !event || typeof event.type !== 'string') {
+    32	    return reject(state, 'invalid-event');
+    33	  }
+    34	
+    35	  if (event.type === 'START') {
+    36	    if (state.phase !== 'idle' && state.phase !== 'out-of-bank') {
+    37	      return reject(state, 'session-already-started');
+    38	    }
+    39	    if (event.found !== true || !event.topic) {
+    40	      const nextState = {
+    41	        ...state,
+    42	        phase: 'out-of-bank',
+    43	        level: 0,
+    44	        topic: null,
+    45	        checkpointStatus: 'not-started',
+    46	        response: OUT_OF_BANK_MESSAGE,
+    47	        finalAnswerDisclosed: false,
+    48	      };
+    49	      return { accepted: true, state: nextState };
+    50	    }
+    51	    return {
+    52	      accepted: true,
+    53	      state: {
+    54	        ...state,
+    55	        phase: 'hint',
+    56	        level: 1,
+    57	        topic: event.topic,
+    58	        checkpointStatus: 'not-started',
+    59	        response: LEVEL_PROMPTS[1],
+    60	        finalAnswerDisclosed: false,
+    61	      },
+    62	    };
+    63	  }
+    64	
+    65	  if (event.type === 'OPEN_CHECKPOINT') {
+    66	    if (state.phase !== 'hint' || state.level < 1 || state.level > 3) {
+    67	      return reject(state, 'checkpoint-not-available');
+    68	    }
+    69	    return {
+    70	      accepted: true,
+    71	      state: {
+    72	        ...state,
+    73	        phase: 'checkpoint',
+    74	        checkpointStatus: 'pending',
+    75	        response: CHECKPOINT_PROMPTS[state.level],
+    76	      },
+    77	    };
+    78	  }
+    79	
+    80	  if (event.type === 'SUBMIT_CHECKPOINT') {
+    81	    if (state.phase !== 'checkpoint' || state.level < 1 || state.level > 3) {
+    82	      return reject(state, 'no-active-checkpoint');
+    83	    }
+    84	    if (event.correct !== true) {
+    85	      const status = event.correct === false ? 'incorrect' : 'needs-clarification';
+    86	      return {
+    87	        accepted: true,
+    88	        state: {
+    89	          ...state,
+    90	          checkpointStatus: status,
+    91	          response: status === 'incorrect'
+    92	            ? `请留在 L${state.level}：再核对当前依据，然后重新回答。`
+    93	            : `请留在 L${state.level}：我还不能确认这一步正确，请补充或澄清。`,
+    94	        },
+    95	      };
+    96	    }
+    97	
+    98	    if (state.level === 3) {
+    99	      return {
+   100	        accepted: true,
+   101	        state: {
+   102	          ...state,
+   103	          phase: 'complete',
+   104	          checkpointStatus: 'correct',
+   105	          response: '推理过程已完成。请你自己给出最后判断或计算；我不会替你报出最终答案。',
+   106	          finalAnswerDisclosed: false,
+   107	        },
+   108	      };
+   109	    }
+   110	
+   111	    const nextLevel = state.level + 1;
+   112	    return {
+   113	      accepted: true,
+   114	      state: {
+   115	        ...state,
+   116	        phase: 'hint',
+   117	        level: nextLevel,
+   118	        checkpointStatus: 'correct',
+   119	        response: LEVEL_PROMPTS[nextLevel],
+   120	        finalAnswerDisclosed: false,
+   121	      },
+   122	    };
+   123	  }
+   124	
+   125	  return reject(state, 'unknown-event');
+   126	}
+     1	# 《耳边精讲》AIUI Agent
+     2	
+     3	一个语音优先、眼镜近眼显示的**题库辅导**Agent 工程，包含 Home、Tutor、Mistakes 页面，`1x2` overlay 复习卡片，前台 Session Worker、本地会话存储、Node 可测的三级提示状态机以及离线演示样例。
+     4	
+     5	> **重要数据范围说明：**策划案提到量子/普通物理，但当前 `../../competitions-2027/rokid/backend/` 的真实数据是政治类演示题库（13 个 API、31 个案例、24 道演示练习、31 条易错点）；案例也注明不是真题/教材原文。这个 Agent 因此保持科目无关，不声称物理题库已经接入。内置离线样例仅是该后端中的一条政治演示案例。替换题库前不得据此宣称多学科或量子/物理内容已可用。
+     6	
+     7	## 工程文件
+     8	
+     9	- `AGENTS.md`：三级提示、检查点升级门禁、最终答案边界、题库外诚实回应。
+    10	- `app.json` / `app.js` / `app.wxss` / `package.json`：Agent 入口、全局配置和基础样式。
+    11	- `pages/`：入口、三级辅导、错题/卡点页；`widgets/review-card/`：复习入口卡片。
+    12	- `workers/session-sync.js`：只恢复/写入短期会话，不做界面绘制或网络请求。
+    13	- `services/`：超时网络适配、离线样例、平台存储适配和纯状态机。
+    14	- `tests/tutor-flow.test.mjs`：纯 Node 内置测试，无依赖安装。
+    15	- `listing/submission-copy.md`：上架文案、权限/隐私声明和截图核对清单。
+    16	
+    17	状态机只接受 `START → L1 → 检查点 → L2 → 检查点 → L3 → 检查点`。失败、不确定或不合法事件不会升级；L3 完成后也不会输出最后判断/计算。由于后端练习回答接口会写入共享错题文件，当前未做用户隔离时不会向该接口发送用户答案。只有内置演示题使用本地原始 rubric 做逐字分阶段比对（不是语义评分）；其他远端题在提供安全隔离评分前不会升级。
+    18	
+    19	## 导入 AIUI Studio / Editor
+    20	
+    21	1. 在 AIUI Studio/Editor 登录你的账号，创建或打开一个当前版本的 AIUI Agent 工程。若 Studio 只支持脚手架工程，不要从普通小程序模板起步。
+    22	2. 用当前脚手架确认它要求的 `app.json`、`app.js`、`app.wxss`、`package.json` 结构；把本目录内容导入/复制到工程根目录。**保留脚手架生成的必要字段**，再将本工程的页面、Widget、Worker 条目合并进去。
+    23	3. 按下方“需脚手架验证的字段”逐项对齐 schema、事件绑定、权限标识和 Worker 生命周期；不要把本目录示例字段当成已通过平台校验的事实。
+    24	4. 登录/用户身份和 Agent ID 不在源码中硬编码。创建完 Agent 后，按“Agent ID 获取步骤”从项目进度页取值并填入赛事/平台要求的字段。
+    25	5. 先 Studio 预览和模拟按键，再在目标眼镜上走 Rokid AI App 的官方调试/安装流程。根据当前 App 版本选择实际菜单，安装后记录设备和版本结果；本仓库没有声称已经真机验证。
+    26	
+    27	### 需脚手架验证的字段
+    28	
+    29	本次无法替代当前 AIUI 工具链做 schema 检查，下面字段/行为必须在脚手架和 `aix check` 中确认：
+    30	
+    31	- `app.json` 的 `widgets` 对象形状，以及 `path`、`family: "1x2"`、`placement: "overlay"` 是否为当前名称。
+    32	- `agentWorkers` 对象中的 `name`、`script`、`trigger: { "type": "open" }`、`lifetime: "foreground"` 与当前版本是否匹配；官方脚手架可能要求不同字段。
+    33	- `window` 配置键和 `permissions: ["microphone"]` 权限 token；只保留审核实际需要的权限。
+    34	- `.ink` 中 `<script setup>`、`bindtap`/`bindinput`、`wx:for`、`wx:if`、`input`、`wx.navigateTo`、`App(...)` 的当前支持写法。
+    35	- `wx.speech.startRecognition()` 返回值及错误回调形状；页面已提供不可用时的文字输入提示。
+    36	- Worker 的启动/消息/关闭钩子签名，以及 SDK 的 JS 模块加载方式；Worker 当前只实现无界面会话持久化。
+    37	- Green 显示的字号、边距、按钮尺寸、Widget overlay 定位，必须在预览和眼镜上验证可读性与可达性。
+    38	
+    39	### AIX 检查、预览、打包
+    40	
+    41	在 AIUI 工程根目录使用官方 CLI（本次未安装 CLI，也未执行这些命令）：
+    42	
+    43	```sh
+    44	aix check
+    45	aix preview
+    46	aix pack
+    47	```
+    48	
+    49	先解决 `aix check` 报告的 schema/资源错误，再预览页面与按钮路径，最后打包。将包版本、检查结果、包文件校验值和真机验证结果记录到提交材料。不要把未执行的命令描述成已通过。
+    50	
+    51	### 真机安装
+    52	
+    53	在 Rokid AI App 关联目标眼镜并使用当前官方提供的 Agent 调试/安装入口，导入 `aix pack` 生成的包，按提示授权麦克风。实际入口名可能随 App 版本变化，以当前客户端显示为准。安装后检查启动、语音识别/拒绝权限、断网提示、检查点升级门禁、长文本换行、亮度和 `1x2` overlay；记录眼镜型号、App 版本、Agent 包版本、测试日期与结果。
+    54	
+    55	### Agent ID 获取步骤
+    56	
+    57	1. 登录 AIUI Studio/Editor，打开已创建/已导入的 Agent 项目并完成平台要求的保存/创建操作。
+    58	2. 打开该项目的**进度页**，查找平台显示的 `Agent ID` 字段（或当前界面同义字段）。
+    59	3. 复制该字段中平台实际分配的值，填入赛事提交页面对应位置；不要从名称、目录名或本地占位值推测 ID。
+    60	4. 若进度页未显示该字段，先完成项目创建/保存并刷新进度页；仍没有时记录为平台卡点并联系赛事/平台支持。本项目不含账号凭证或 Agent ID。
+    61	
+    62	## 后端接入与数据边界
+    63	
+    64	1. 在后端目录按其 README 启动零依赖 Node 服务，部署到 AIUI 设备可访问的公网 HTTPS 地址；`127.0.0.1` 只对运行该服务的本机有效，眼镜不能直接访问开发机回环地址。
+    65	2. 将 `services/api.js` 顶部的 `BASE_URL` 从 `https://<部署域名>` 换成实际服务地址。检查 TLS、跨域/平台网络策略、超时和服务日志；不要把私钥或账号 token 放进 Agent 包。
+    66	3. Agent 依赖 `/api/search`、`/api/cases/:id/steps`、`/api/practice?caseId=...`、`/api/practice/:id/answer` 等题库契约。上线前按后端 README 核对响应字段和错误行为。
+    67	4. 后端当前 `data/wrong.json` 是服务端共享文件，接口没有用户身份隔离；因此 `services/api.js` 默认关闭 `/api/wrong`、`/api/review` 的云端读取，并阻止向可能写入共享错题记录的练习批改接口发送用户答案。本地 `session-store` 仅保存当前设备的短期会话，不会为后端补出身份隔离；真实用户/提审前应先完成账号/用户作用域设计。
+    68	5. 离线搜索只回退到一条明确标记的政治演示案例，未知主题返回“我没把握”；离线样例评分使用演示题原始要点逐字匹配，不是语义判断。不要将样例扩大成未核验的学科内容。
+    69	
+    70	### 已知卡点
+    71	
+    72	- 当前 Agent JSON/`.ink`/Worker 字段还需当前 AIUI 脚手架核验；没有 `aix check` 结果。
+    73	- 后端仍需公网部署并填入真实 `BASE_URL`；本地回环地址不能作为设备端服务地址。
+    74	- 后端题库和策划案学科描述不一致：真实数据是政治演示题库，不是策划案所述物理/量子内容。
+    75	- 后端错题文件未按用户隔离；真实用户测试前需隔离或禁用云端错题读写。
+    76	- 登录、Agent ID、平台审核账号信息、真机测试记录与最终截图尚待项目所有者补齐。
+    77	- AIX 检查/预览/打包、AIUI Studio 预览、Rokid AI App 安装及提审均未在本环境执行或宣称完成。
+    78	
+    79	## 测试
+    80	
+    81	使用本机 Node，无需安装依赖：
+    82	
+    83	```sh
+    84	node --test
+    85	```
+    86	
+    87	`npm test` 也配置为调用同一测试。测试覆盖正确升级、错误/不确定留级、跳级拒绝、题库外诚实回应和 L3 不输出最终答案。
+     1	# 提审文案与材料清单（草稿）
+     2	
+     3	## 基本信息
+     4	
+     5	- **名称：** 耳边精讲
+     6	- **Tagline：** 题库辅导，三级提示，先想一步再过检查点。
+     7	- **分类建议：** 教育 / 学习辅导（以平台实际分类为准）
+     8	
+     9	## 作品介绍
+    10	
+    11	《耳边精讲》是一款面向 Rokid AI 眼镜的语音优先题库辅导 Agent。学生说出题目或主题后，Agent 先确认题库匹配，再以 L1 方向提示、L2 关键步骤、L3 完整推理拆解逐步引导；每一级都有检查点，答错、不确定或缺少可靠评分依据时停留在当前级。L3 仍由学生完成最后判断或计算，Agent 不直接代报最终答案。错题/卡点页面用于复现已有记录，并在离线或数据不可用时明确提示。
+    12	
+    13	当前工程的离线演示样例来自后端的一条**政治演示案例**，不是物理/量子题库、真题或教材原文；后端题库需部署并核验后才能描述实际覆盖范围。在线错题接口当前未实现用户身份隔离，不应面向真实多用户启用共享记录。
+    14	
+    15	## 权限声明
+    16	
+    17	- **麦克风：**仅在用户主动点击语音输入后请求，用于识别用户说出的题目/检查点回答；拒绝权限时可改用文字输入（需由当前 AIUI 控件支持性验证）。
+    18	- **网络：**用于访问项目方部署的题库检索和逐步材料接口。只有完成用户隔离后才可发送练习回答/读取个人错题；当前版本关闭这些共享数据接口。服务不可用时只提供已嵌入并标明范围的单条演示样例，不联网调用第三方生成服务。
+    19	- **不请求：**位置、相机、通讯录、支付等与辅导无关权限。
+    20	
+    21	## 隐私说明
+    22	
+    23	项目只为当前辅导会话保存必要状态到设备支持的本地存储；此工程不包含用户账号、Agent ID 或登录凭证。用户主动提交的题目主题会发送到项目方配置的题库服务用于检索；实际服务日志与保存期限须由部署方在上线前补充并公开。当前后端错题数据保存于共享 `wrong.json`，练习批改接口也会写共享错题记录；本工程在完成用户隔离前关闭相关记录读取和回答提交。不会声称数据已按账号隔离，也不应在截图中展示真实用户资料、Token 或 Agent ID。
+    24	
+    25	## 提交前核验
+    26	
+    27	- [ ] 用实际平台账号导入工程并按当前 AIUI 脚手架对齐 `app.json`、`.ink`、Worker 和权限 schema。
+    28	- [ ] `aix check` 通过；保存检查结果。
+    29	- [ ] `aix preview` 完整走过 Home、题目未命中、L1、错误留级、正确升级、L3 和错题页路径。
+    30	- [ ] 后端公网 HTTPS URL、数据范围、跨域策略和用户隔离方案经实际核对；删除占位 `BASE_URL`。
+    31	- [ ] Rokid AI App 安装真机包并测试麦克风允许/拒绝、断网、语音恢复、显示和 Widget overlay。
+    32	- [ ] 作品说明、权限/隐私声明与实际上线行为一致；无未完成状态的夸大描述。
+    33	- [ ] 从项目**进度页**取平台实际分配的 Agent ID，填写到赛事/平台提交字段；不在仓库写入账号信息。
+    34	- [ ] 截图、包版本和设备验证记录已归档；确认提交包就是实际测试包。
+    35	
+    36	## 截图清单
+    37	
+    38	- [ ] Home 入口：浅色背景、Green `#40FF5E` 强调、辅导/错题入口清晰。
+    39	- [ ] 命中案例：显示题目匹配与当前数据范围/离线样例标识。
+    40	- [ ] 题库外回应：明确“没把握/未收录”，没有猜测性解释。
+    41	- [ ] L1 方向提示与对应检查点。
+    42	- [ ] 错答/不确定后停留在本级的状态，以及正确后只升一级的状态。
+    43	- [ ] L3 完整推理框架与“最后判断/计算由学生完成”的提示。
+    44	- [ ] 错题/卡点页的空状态或已脱敏的演示记录；不得显示其他用户数据。
+    45	- [ ] `1x2` overlay 复习卡片的真机/预览截图；检查按钮和文本没有被裁切。
+    46	- [ ] 全套截图不含 Agent ID、账号、个人信息、Token、深色海军蓝/蓝色背景或虚构的审核通过标记。
+    47	
+    48	> 当前文件是文案草稿和截图清单，不代表已通过平台审核、已安装真机、已上线或已取得 Agent ID。
+
+**Checking render-state readiness**
+**Verifying test suite**
+**Confirming test results**
+**Running direct Node tests**
+**Checking deliverables**
+**Verifying worker path**
+**Locating verification references**
+**Revising the feature description**
+**Patching listing description**
+exec
+/bin/bash -lc "apply_patch <<'PATCH'
+*** Begin Patch
+*** Update File: listing/submission-copy.md
+@@
+-《耳边精讲》是一款面向 Rokid AI 眼镜的语音优先题库辅导 Agent。学生说出题目或主题后，Agent 先确认题库匹配，再以 L1 方向提示、L2 关键步骤、L3 完整推理拆解逐步引导；每一级都有检查点，答错、不确定或缺少可靠评分依据时停留在当前级。L3 仍由学生完成最后判断或计算，Agent 不直接代报最终答案。错题/卡点页面用于复现已有记录，并在离线或数据不可用时明确提示。
++《耳边精讲》是一款面向 Rokid AI 眼镜的语音优先题库辅导 Agent。学生说出题目或主题后，Agent 先确认题库匹配，再以 L1 方向提示、L2 关键步骤、L3 完整推理拆解逐步引导；每一级都有检查点，答错、不确定或缺少可靠评分依据时停留在当前级。L3 仍由学生完成最后判断或计算，Agent 不直接代报最终答案。错题/卡点页面预留复习入口；由于当前后端没有用户隔离，云端记录读取默认关闭，并在离线或数据不可用时明确提示。
+*** End Patch
+PATCH
+node tests/tutor-flow.test.mjs && node tests/api.test.mjs && node --test" in /home/hatch/workspace/competitions/enterprise-2026-apikeycasa/works/rokid/aiui-erbian
+ succeeded in 551ms:
+Success. Updated the following files:
+M listing/submission-copy.md
+✔ a correct checkpoint is the only way to upgrade one hint level (1.328862ms)
+✔ an incorrect or unclear checkpoint stays at the same level (0.263616ms)
+✔ the flow rejects skipping checkpoints or jumping straight to L3 (0.334281ms)
+✔ out-of-bank topics return an honest response and no teaching level (0.175042ms)
+✔ passing all checkpoints never discloses the final answer (0.561582ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11.99841
+✔ offline fallback identifies only the embedded, explicitly scoped demo case (2.005356ms)
+✔ offline grading requires every exact sample rubric point (0.521853ms)
+✔ answers for non-isolated remote questions are never submitted (0.191798ms)
+✔ unscoped shared wrong records are not fetched or displayed (1.02709ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13.404508
+✔ tests/api.test.mjs (152.898782ms)
+✔ tests/tutor-flow.test.mjs (149.128198ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 184.367434
+
+**Awaiting schema verification**
+**Updating README schema notes**
+codex
+**Implemented**
+- Added the agent behavior rules and app manifest, including the three pages, `1x2` overlay widget, and foreground worker: `AGENTS.md:1`, `app.json:1`.
+- Built the Home, Tutor, Mistakes, and review-card UI, plus session storage and the guarded L1 → checkpoint → L2 → checkpoint → L3 flow: `pages/tutor/index.ink:1`, `services/tutor-flow.js:1`.
+- Added timeout-based API access and an explicitly labeled politics demo fallback. Cloud wrong-record reads and remote answer submissions stay disabled until the backend has user isolation: `services/api.js:1`.
+- Added import, backend, Agent ID, review-submission, privacy, and screenshot guidance: `README.md:1`, `listing/submission-copy.md:1`.
+
+**Validation**
+- `node --test` passes both test files; the individual suites pass all 9 cases.
+- `aix` is not installed here, so Studio schema validation, preview, packing, and real-device installation remain unverified. README lists the fields and syntax to check against the current scaffold.
+- `BASE_URL` still needs the deployed backend address. The README flags that the actual backend bank is political demo content, not the proposal’s physics/quantum bank.
+tokens used
+124,539
+**Implemented**
+- Added the agent behavior rules and app manifest, including the three pages, `1x2` overlay widget, and foreground worker: `AGENTS.md:1`, `app.json:1`.
+- Built the Home, Tutor, Mistakes, and review-card UI, plus session storage and the guarded L1 → checkpoint → L2 → checkpoint → L3 flow: `pages/tutor/index.ink:1`, `services/tutor-flow.js:1`.
+- Added timeout-based API access and an explicitly labeled politics demo fallback. Cloud wrong-record reads and remote answer submissions stay disabled until the backend has user isolation: `services/api.js:1`.
+- Added import, backend, Agent ID, review-submission, privacy, and screenshot guidance: `README.md:1`, `listing/submission-copy.md:1`.
+
+**Validation**
+- `node --test` passes both test files; the individual suites pass all 9 cases.
+- `aix` is not installed here, so Studio schema validation, preview, packing, and real-device installation remain unverified. README lists the fields and syntax to check against the current scaffold.
+- `BASE_URL` still needs the deployed backend address. The README flags that the actual backend bank is political demo content, not the proposal’s physics/quantum bank.
